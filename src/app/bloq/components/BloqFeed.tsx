@@ -1,12 +1,16 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BloqPost } from '@/lib/bloq';
 import { searchBlogPosts } from '@/lib/search';
+import { paginate } from '@/lib/pagination';
 import BloqCard from './BloqCard';
 import FilterPanel from './FilterPanel';
+import Pagination from '@/components/ui/Pagination';
+
+const POSTS_PER_PAGE = 10;
 
 interface BloqFeedProps {
   initialPosts: BloqPost[];
@@ -19,23 +23,24 @@ export default function BloqFeed({ initialPosts, allCategories, allTags }: BloqF
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  // Initialize state from URL params
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(searchParams.get('category'));
   const [selectedTags, setSelectedTags] = useState<string[]>(
     searchParams.get('tags') ? searchParams.get('tags')!.split(',') : []
   );
+  const [currentPage, setCurrentPage] = useState(
+    parseInt(searchParams.get('page') || '1', 10)
+  );
 
-  // Update URL when filters change
   useEffect(() => {
     const params = new URLSearchParams();
     if (searchQuery) params.set('q', searchQuery);
     if (selectedCategory) params.set('category', selectedCategory);
     if (selectedTags.length > 0) params.set('tags', selectedTags.join(','));
+    if (currentPage > 1) params.set('page', currentPage.toString());
 
-    // Use replace to avoid cluttering history, or push to allow back button navigation through filter states
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
-  }, [searchQuery, selectedCategory, selectedTags, pathname, router]);
+  }, [searchQuery, selectedCategory, selectedTags, currentPage, pathname, router]);
 
   // Filter posts logic
   const filteredPosts = useMemo(() => {
@@ -64,9 +69,20 @@ export default function BloqFeed({ initialPosts, allCategories, allTags }: BloqF
     return results;
   }, [initialPosts, selectedCategory, selectedTags, searchQuery]);
 
-  // Handlers
+  const totalPages = Math.ceil(filteredPosts.length / POSTS_PER_PAGE);
+  
+  const paginatedPosts = useMemo(() => {
+    return paginate(filteredPosts, currentPage, POSTS_PER_PAGE);
+  }, [filteredPosts, currentPage]);
+
+  const handlePageChange = useCallback((page: number) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   const handleCategoryChange = (category: string | null) => {
     setSelectedCategory(category);
+    setCurrentPage(1);
   };
 
   const handleTagToggle = (tag: string) => {
@@ -75,12 +91,14 @@ export default function BloqFeed({ initialPosts, allCategories, allTags }: BloqF
         ? prev.filter(t => t !== tag)
         : [...prev, tag]
     );
+    setCurrentPage(1);
   };
 
   const handleClearAll = () => {
     setSearchQuery('');
     setSelectedCategory(null);
     setSelectedTags([]);
+    setCurrentPage(1);
   };
 
   return (
@@ -98,7 +116,7 @@ export default function BloqFeed({ initialPosts, allCategories, allTags }: BloqF
       />
 
       <div className="flex items-center justify-between mb-1 text-sm text-gray-500">
-        <span>Showing {filteredPosts.length} posts</span>
+        <span>Showing {paginatedPosts.length} of {filteredPosts.length} posts</span>
       </div>
 
       <motion.div 
@@ -106,11 +124,17 @@ export default function BloqFeed({ initialPosts, allCategories, allTags }: BloqF
         className='all-tiles grid sm:grid-cols-1 grid-cols-1 gap-3'
       >
         <AnimatePresence mode='popLayout'>
-          {filteredPosts.map((post) => (
+          {paginatedPosts.map((post) => (
             <BloqCard key={post.slug} post={post} />
           ))}
         </AnimatePresence>
       </motion.div>
+
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={handlePageChange}
+      />
 
       {filteredPosts.length === 0 && (
         <div className="text-center py-20 text-gray-500">
