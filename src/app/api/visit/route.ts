@@ -3,13 +3,24 @@ import { supabase } from "@/lib/supabaseClient";
 import { getSupabaseServerClient } from "@/lib/supabaseServerClient";
 import { noStoreHeaders } from "@/lib/api/constants";
 import { jsonError } from "@/lib/api/responses";
+import { initBot } from "@/lib/telegram-bot";
+import { replies } from "@/lib/telegram-replies";
 
 export async function POST(request: Request) {
     try {
         const body = await request.json();
 
         if (body.city || body.country_code) {
-            await supabase
+            const { data: existingVisit } = await supabase
+                .from('visits')
+                .select('ip')
+                .eq('ip', body.ip)
+                .gte('created_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
+                .limit(1);
+
+            const isNewVisitor = !existingVisit || existingVisit.length === 0;
+
+            const { error: insertError } = await supabase
                 .from('visits')
                 .insert([
                     {
@@ -25,6 +36,22 @@ export async function POST(request: Request) {
                         timezone: body.timezone,
                     }
                 ]);
+
+            if (isNewVisitor && !insertError) {
+                const channelId = process.env.TELEGRAM_CHANNEL_ID;
+                if (channelId) {
+                    try {
+                        const bot = await initBot();
+                        await bot.api.sendMessage(
+                            channelId,
+                            replies.newVisit(body.city, body.country_code, body.org),
+                            { parse_mode: "HTML" }
+                        );
+                    } catch (notifyError) {
+                        console.error("Failed to send visitor notification:", notifyError);
+                    }
+                }
+            }
         }
 
         const queryClient = await getSupabaseServerClient();
