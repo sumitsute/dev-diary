@@ -13,3 +13,8 @@ export function formatBloq(post: { title: string; slug: string; summary: string;
 export function formatProject(project: { title: string; slug: string; description: string }): string {
   return `<b>${project.title}</b>\n${project.description.slice(0, 100)}...`;
 }
+
+export function formatVisit(visit: { city: string; country: string; org?: string; created_at: string }): string {
+  const orgLine = visit.org ? `\nvia ${visit.org}` : '';
+  return `🌍 New visitor from ${visit.city}, ${visit.country}${orgLine}`;
+}

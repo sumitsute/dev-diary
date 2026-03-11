@@ -30,4 +30,6 @@ export const replies = {
     `📝: <a href="https://www.sumitsute.com/bloq/${slug}">${title}</a>\n${summary.slice(0, 100)}...`,
   channelProject: (slug: string, title: string, description: string) =>
     `🚀: <a href="https://www.sumitsute.com/work/${slug}">${title}</a>\n${description.slice(0, 100)}...`,
+  newVisit: (city: string, country: string, org?: string) =>
+    `🌍 New visitor from ${city}, ${country}${org ? `\nvia ${org}` : ''}`,
 } as const;
