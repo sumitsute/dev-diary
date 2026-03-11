@@ -6,6 +6,7 @@ import { LocationData } from '@/types/location';
 export const useAnalytics = () => {
     // State for the UI to display (sourced from the visit API response)
     const [lastVisitorLocation, setLastVisitorLocation] = useState<string | null>(null);
+    const [lastVisitTime, setLastVisitTime] = useState<string | null>(null);
     const [visitorCount, setVisitorCount] = useState<number | null>(null);
 
     // Refs to prevent duplicate tracking in React Strict Mode or persistent layouts
@@ -44,6 +45,9 @@ export const useAnalytics = () => {
 
             if (data.lastVisitorLocation) {
                 setLastVisitorLocation(data.lastVisitorLocation);
+            }
+            if (data.lastVisitTime) {
+                setLastVisitTime(data.lastVisitTime);
             }
             if (typeof data.visitorCount === 'number') {
                 setVisitorCount(data.visitorCount);
@@ -105,7 +109,7 @@ export const useAnalytics = () => {
     }, []);
 
     return {
-        visitorData: { lastVisitorLocation, visitorCount },
+        visitorData: { lastVisitorLocation, lastVisitTime, visitorCount },
         trackSiteVisit,
         trackBloqView,
         trackBlipView
