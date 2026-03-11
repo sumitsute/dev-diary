@@ -1,10 +1,10 @@
 import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { getBlips } from "@/lib/blip";
-import BlipCard from "./components/BlipCard";
 import IntroCard from "./components/IntroCard";
 import IntroText from "./components/IntroText";
 import BlipModal from "./components/BlipModal";
+import BlipFeed from "./components/BlipFeed";
 
 export const dynamic = 'force-dynamic';
 
@@ -29,17 +29,9 @@ const BlipPage = async () => {
       </IntroCard>
       
       <div className="mt-2">
-        {blips.length === 0 ? (
-          <div className="text-center py-10 text-slate-400 dark:text-slate-600">
-            no blips yet...
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-2">
-            {blips.map((blip) => (
-              <BlipCard key={blip.id} blip={blip} />
-            ))}
-          </div>
-        )}
+        <Suspense fallback={<div className="text-center py-10 text-slate-400">loading...</div>}>
+          <BlipFeed blips={blips} />
+        </Suspense>
       </div>
 
       {/* Modal — must be wrapped in Suspense because it uses useSearchParams */}
