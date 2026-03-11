@@ -26,4 +26,6 @@ export const replies = {
     "All new blips get broadcast there instantly.",
   channelBlip: (serial: string, content: string) =>
     `🤖: <a href="https://www.sumitsute.com/blip/${serial}">${content}</a>`,
+  newVisit: (city: string, country: string, org?: string) =>
+    `🌍 New visitor from ${city}, ${country}${org ? `\nvia ${org}` : ''}`,
 } as const;
