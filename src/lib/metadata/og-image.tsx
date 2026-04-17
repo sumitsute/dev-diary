@@ -6,7 +6,7 @@ import { ImageResponse } from 'next/og';
 
 import { SITE_NAME, SITE_URL } from '@/config/metadata';
 
-export const OG_IMAGE_SIZE = {
+const OG_IMAGE_SIZE = {
   width: 1200,
   height: 630,
 } as const;
@@ -67,7 +67,7 @@ export async function createOgImageResponse(card: ReactElement): Promise<ImageRe
   });
 }
 
-export function truncateOgText(text: string, maxLength: number): string {
+function truncateOgText(text: string, maxLength: number): string {
   if (text.length <= maxLength) {
     return text;
   }
@@ -75,7 +75,7 @@ export function truncateOgText(text: string, maxLength: number): string {
   return `${text.slice(0, maxLength - 3)}...`;
 }
 
-export function formatOgDisplayUrl(pathOrUrl: string): string {
+function formatOgDisplayUrl(pathOrUrl: string): string {
   const fullUrl = pathOrUrl.startsWith('http')
     ? pathOrUrl
     : `${SITE_URL}${pathOrUrl.startsWith('/') ? pathOrUrl : `/${pathOrUrl}`}`;
@@ -83,7 +83,7 @@ export function formatOgDisplayUrl(pathOrUrl: string): string {
   return fullUrl.replace(/^https?:\/\//, '');
 }
 
-export function truncateOgDisplayUrl(url: string, maxLength = 44): string {
+function truncateOgDisplayUrl(url: string, maxLength = 44): string {
   return truncateOgText(formatOgDisplayUrl(url), maxLength);
 }
 

@@ -1,11 +1,7 @@
-export { 
-  getBlips, 
-  listAllBlips,
+export {
+  getBlips,
   getBlipByIdentifier,
-  getBlipBySerial, 
-  createBlip,
-  updateBlip,
-  deleteBlip,
+  getBlipBySerial,
   getAdjacentBlips,
-  getAllBlipTags 
+  getAllBlipTags
 } from './repository';

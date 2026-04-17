@@ -4,7 +4,7 @@ import { telegramNotifier } from "@/lib/notifications/telegram-notifier";
 import { createSupabaseVisitRepository } from "./repository";
 import type { VisitRepository, VisitRequestPayload, VisitSummary } from "./types";
 
-export function parseDeviceType(userAgent: string | null): string {
+function parseDeviceType(userAgent: string | null): string {
   if (!userAgent) return "Unknown";
 
   const ua = userAgent.toLowerCase();

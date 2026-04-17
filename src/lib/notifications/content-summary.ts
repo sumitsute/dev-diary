@@ -6,7 +6,7 @@ import type { CounterNotificationContentType } from "@/lib/notifications/types";
 
 const BYTE_TITLE_LIMIT = 48;
 
-export type NotificationContentSummary = {
+type NotificationContentSummary = {
   contentType: CounterNotificationContentType;
   contentId: string;
   displayId: string;

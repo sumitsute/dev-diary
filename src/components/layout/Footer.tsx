@@ -1,1 +1,1 @@
-export { Footer as default, VisitorAnalytics, useVisitorData } from './footer/index';
+export { Footer as default, VisitorAnalytics,  } from './footer/index';

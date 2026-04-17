@@ -1,13 +1,3 @@
-export interface PaginationParams {
-  page?: number;
-  limit?: number;
-}
-
-export interface SearchParams {
-  page?: number;
-  q?: string;
-}
-
 export interface PaginationInfo {
   page: number;
   limit: number;

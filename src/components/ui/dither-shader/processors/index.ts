@@ -26,4 +26,4 @@ export function getColorProcessor(
   }
 }
 
-export { GrayscaleProcessor, DuotoneProcessor, CustomPaletteProcessor, OriginalProcessor };
+;

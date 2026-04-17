@@ -37,24 +37,4 @@ export function getAllCategories(): { category: string; count: number }[] {
     .sort((a, b) => a.category.localeCompare(b.category));
 }
 
-export function getAllAuthors(): string[] {
-  const posts = getBloqPosts();
-  const authorSet = new Set<string>();
-  
-  posts.forEach(post => {
-    post.authors.forEach(author => authorSet.add(author));
-  });
-  
-  return Array.from(authorSet).sort();
-}
 
-export function getTagStats(): Map<string, number> {
-  const tags = getAllTags();
-  return new Map(tags.map(({ tag, count }) => [tag, count]));
-}
-
-export function getPopularTags(limit: number): string[] {
-  return getAllTags()
-    .slice(0, limit)
-    .map(({ tag }) => tag);
-}

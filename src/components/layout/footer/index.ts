@@ -1,2 +1,2 @@
 export { default as Footer } from './Footer';
-export { VisitorAnalytics, useVisitorData } from './VisitorAnalytics';
+export { VisitorAnalytics,  } from './VisitorAnalytics';

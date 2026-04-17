@@ -23,7 +23,7 @@ type BlipCardContentProps = {
   pageIndex?: number;
 };
 
-export function formatFullDate(dateString: string): string {
+function formatFullDate(dateString: string): string {
   const date = new Date(dateString);
   return date.toLocaleDateString('en-US', {
     weekday: 'short',

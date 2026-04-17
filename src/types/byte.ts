@@ -5,6 +5,4 @@ export type Byte = {
   byte_serial: string;
 };
 
-export type ByteInput = {
-  content: string;
-};
+

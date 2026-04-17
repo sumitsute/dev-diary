@@ -92,7 +92,3 @@ export function createByteService(deps?: {
     },
   };
 }
-
-export const byteService = createByteService({
-  mutationEffect: noopContentMutationEffect,
-});

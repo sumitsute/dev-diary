@@ -9,7 +9,7 @@ export const DEFAULT_TWITTER_CARD = 'summary_large_image' as const;
 export const STATIC_SITEMAP_LAST_MODIFIED = '2026-03-28T00:00:00.000Z';
 export const PROJECTS_SITEMAP_LAST_MODIFIED = '2026-03-28T00:00:00.000Z';
 
-export type StaticSchemaKind =
+type StaticSchemaKind =
   | 'WebPage'
   | 'ProfilePage'
   | 'ItemList'

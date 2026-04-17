@@ -1,6 +1,6 @@
 import { ValidationError } from "@/lib/core/errors";
 
-export type BlipInput = {
+type BlipInput = {
   term: string;
   meaning: string;
 };

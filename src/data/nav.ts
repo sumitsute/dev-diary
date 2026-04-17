@@ -1,4 +1,4 @@
-export interface NavTab {
+interface NavTab {
   title: string
   href: string
 }

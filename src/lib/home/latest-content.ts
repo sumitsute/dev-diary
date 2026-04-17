@@ -4,7 +4,7 @@ import { getRecentPosts, type BloqPost } from "@/lib/bloq";
 import { getBlips } from "@/lib/blip";
 import { getBytes } from "@/lib/byte";
 
-export type LatestContentSummary = {
+type LatestContentSummary = {
   latestBloq: BloqPost | null;
   latestByte: Byte | null;
   latestBlip: Blip | null;

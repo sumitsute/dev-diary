@@ -15,4 +15,4 @@ export function getDitherStrategy(mode: DitheringMode): DitherStrategy {
   return strategies[mode] ?? strategies.bayer;
 }
 
-export { BayerStrategy, HalftoneStrategy, NoiseStrategy, CrosshatchStrategy };
+;

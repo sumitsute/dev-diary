@@ -7,7 +7,7 @@ import { calculateReadingTime } from './reading-time';
 import { PaginationInfo, createPaginationInfo, normalizePage, normalizeSearchQuery } from '@/types/pagination';
 import { searchBlogPosts } from '@/lib/search';
 
-export function toUrlSafeString(text: string): string {
+function toUrlSafeString(text: string): string {
   return text
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
@@ -139,13 +139,13 @@ export function getBloqPosts(): BloqPost[] {
   return cachedPosts;
 }
 
-export interface BloqFilters {
+interface BloqFilters {
   searchQuery?: string;
   category?: string;
   tags?: string[];
 }
 
-export interface PaginatedBloqResult {
+interface PaginatedBloqResult {
   posts: BloqPost[];
   pagination: PaginationInfo;
 }
@@ -199,6 +199,4 @@ export function getBloqPostBySlug(slug: string): BloqPost | undefined {
   return getBloqPosts().find((post) => post.url === slug);
 }
 
-export function clearCache(): void {
-  cachedPosts = null;
-}
+

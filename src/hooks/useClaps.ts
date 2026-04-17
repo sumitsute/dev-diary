@@ -100,4 +100,4 @@ export const useClaps = (postId: string, postType: PostType) => {
     };
 };
 
-export default useClaps;
+

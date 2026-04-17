@@ -92,7 +92,3 @@ export function createBlipService(deps?: {
     },
   };
 }
-
-export const blipService = createBlipService({
-  mutationEffect: noopContentMutationEffect,
-});

@@ -2,7 +2,7 @@ import type { BloqPost } from "@/lib/bloq";
 import type { Byte } from "@/types/byte";
 import type { FeedItem } from './types';
 
-export function formatDateToRFC822(dateString: string): string {
+function formatDateToRFC822(dateString: string): string {
   const date = new Date(dateString);
   return date.toUTCString();
 }

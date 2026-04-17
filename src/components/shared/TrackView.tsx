@@ -10,7 +10,7 @@ interface TrackViewProps {
     identifier: string;
 }
 
-export function useTrackView(type: ContentType, identifier: string) {
+function useTrackView(type: ContentType, identifier: string) {
     const { trackBloqView, trackProjectView, trackBlipView, trackByteView } = useAnalytics();
     
     useEffect(() => {

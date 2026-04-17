@@ -15,11 +15,11 @@ export type BlipRecord = {
   updated_at: string;
 };
 
-export type ApiErrorResponse = {
+type ApiErrorResponse = {
   error: string;
 };
 
-export type ApiSuccessResponse<T> = T;
+type ApiSuccessResponse<T> = T;
 
 export type ByteListResponse = {
   bytes: ByteRecord[];

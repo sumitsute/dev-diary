@@ -17,7 +17,7 @@ export function buildCanonicalUrl(path: string): string {
   return `${SITE_URL}${path}`;
 }
 
-export function resolveMetadataImage(image?: string): string {
+function resolveMetadataImage(image?: string): string {
   return image ?? DEFAULT_OG_IMAGE;
 }
 

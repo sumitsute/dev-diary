@@ -28,11 +28,4 @@ export function getOrCreateFingerprint(): string {
   return fingerprint;
 }
 
-/**
- * Clear the stored fingerprint (useful for testing)
- */
-export function clearFingerprint(): void {
-  if (typeof window !== 'undefined') {
-    localStorage.removeItem(FINGERPRINT_KEY);
-  }
-}
+

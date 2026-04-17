@@ -1,10 +1,6 @@
-export { 
-  getBytes, 
-  listAllBytes,
+export {
+  getBytes,
   getByteByIdentifier,
-  getByteBySerial, 
-  createByte, 
-  updateByte, 
-  deleteByte,
+  getByteBySerial,
   getAdjacentBytes
 } from './repository';

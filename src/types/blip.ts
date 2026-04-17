@@ -8,8 +8,4 @@ export type Blip = {
   updated_at: string;
 };
 
-export type BlipInput = {
-  term: string;
-  meaning: string;
-  tags?: string[];
-};
+

@@ -37,7 +37,7 @@ function getChannelId(): string | null {
   return process.env.TELEGRAM_CHANNEL_ID || null;
 }
 
-export class TelegramBotNotifier implements TelegramNotifier {
+class TelegramBotNotifier implements TelegramNotifier {
   async notifyByteCreated(byte: Byte): Promise<void> {
     const channelId = getChannelId();
 

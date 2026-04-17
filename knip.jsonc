@@ -1,0 +1,40 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  "entry": [
+    "src/scripts/**/*.ts",
+    "tests/**/*.ts"
+  ],
+  "project": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "shared/**/*.ts",
+    "!src/content/bloqs/**/*.mdx",
+    "!jotbot/**",
+    "!blipincli/**"
+  ],
+  "ignoreDependencies": [
+    // eslint and eslint-config-next are used by `next lint`
+    "eslint",
+    "eslint-config-next",
+    // framer-motion is re-exported by the motion package
+    "framer-motion",
+    // postcss-load-config is used by PostCSS plugin system
+    "postcss-load-config",
+    // @vitest/coverage-v8 is referenced in vitest config
+    "@vitest/coverage-v8"
+  ],
+  "ignoreBinaries": [
+    // tsx is used via npx in npm scripts
+    "tsx"
+  ],
+  "ignoreFiles": [
+    "shared/generated/**"
+  ],
+  "next": true,
+  "vitest": true,
+  "playwright": true,
+  "eslint": true,
+  "postcss": true,
+  "tailwind": true,
+  "typescript": true
+}

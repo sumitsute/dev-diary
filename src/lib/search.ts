@@ -21,7 +21,7 @@ const fuseOptions: IFuseOptions<BloqPost> = {
 /**
  * Create a Fuse instance for searching blog posts
  */
-export function createBlogSearchIndex(posts: BloqPost[]): Fuse<BloqPost> {
+function createBlogSearchIndex(posts: BloqPost[]): Fuse<BloqPost> {
   return new Fuse(posts, fuseOptions);
 }
 
@@ -40,10 +40,4 @@ export function searchBlogPosts(posts: BloqPost[], query: string): BloqPost[] {
   return results.map(result => result.item);
 }
 
-/**
- * Get search score for debugging
- */
-export function searchBlogPostsWithScores(posts: BloqPost[], query: string) {
-  const fuse = createBlogSearchIndex(posts);
-  return fuse.search(query);
-}
+

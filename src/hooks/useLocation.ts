@@ -39,4 +39,4 @@ export const useLocation = (): UseLocationResult => {
   return { locationString, locationData };
 };
 
-export default useLocation;
+

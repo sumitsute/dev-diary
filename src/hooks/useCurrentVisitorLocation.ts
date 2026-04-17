@@ -1,2 +1,2 @@
 // Re-export from new location for backward compatibility
-export { useLocation as useCurrentVisitorLocation, default } from './useLocation';
+export { useLocation as useCurrentVisitorLocation,  } from './useLocation';

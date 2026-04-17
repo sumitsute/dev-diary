@@ -19,14 +19,6 @@ export function getRelatedPosts(post: BloqPost, limit: number = 2): BloqPost[] {
     .map(sp => sp.post);
 }
 
-export function getFeaturedPosts(): BloqPost[] {
-  return getBloqPosts().filter(post => post.featured);
-}
-
-export function getDraftPosts(): BloqPost[] {
-  return getBloqPosts().filter(post => post.draft || post.status === 'draft');
-}
-
 export function getRecentPosts(limit: number): BloqPost[] {
   return getBloqPosts().slice(0, limit);
 }

@@ -1,5 +1,4 @@
-export type { ClapsResult, ClapsService, PostType } from './ClapsService.interface';
-export { ApiClapsService } from './ApiClapsService';
+export type { PostType } from './ClapsService.interface';
 export { MAX_CLAPS } from './constants';
 
 // Default service instance
