@@ -22,7 +22,8 @@ npm run start            # Start production server
 # Linting
 npm run lint             # Run ESLint (extends next/core-web-vitals, next/typescript)
 
-# No test framework configured
+# Dead code analysis
+npm run knip             # Find unused exports, dependencies, types, and files (knip v6, config: knip.jsonc)
 ```
 
 There is no test suite configured for this project. Do not add tests.
