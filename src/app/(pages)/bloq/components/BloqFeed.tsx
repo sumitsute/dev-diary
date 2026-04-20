@@ -138,10 +138,10 @@ export default function BloqFeed({
 
       {initialPosts.length === 0 && (
         <div className="text-center py-20 text-gray-500">
-          <p className="text-lg">No posts found matching your criteria.</p>
+          <p className="text-sm">No posts found matching that criteria.</p>
           <button 
             onClick={handleClearAll}
-            className="mt-4 text-blue-600 hover:underline"
+            className="mt-4 text-blue-600 hover:underline uppercase border border-blue-600 px-2 rounded"
           >
             Clear filters
           </button>

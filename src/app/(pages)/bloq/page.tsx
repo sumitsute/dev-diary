@@ -23,6 +23,15 @@ const page = async (props: Props) => {
   const searchQuery = typeof searchParams.q === 'string' ? searchParams.q : undefined;
   const category = typeof searchParams.category === 'string' ? searchParams.category : undefined;
   const tags = typeof searchParams.tags === 'string' ? searchParams.tags.split(',') : undefined;
+  const paginationParams: Record<string, string> = {};
+
+  if (category) {
+    paginationParams.category = category;
+  }
+
+  if (tags && tags.length > 0) {
+    paginationParams.tags = tags.join(',');
+  }
 
   const { posts, pagination } = getBloqPostsPaginated(page, 10, {
     searchQuery,
@@ -58,6 +67,7 @@ const page = async (props: Props) => {
         pagination={pagination}
         basePath="/bloq"
         searchQuery={searchQuery}
+        otherParams={paginationParams}
       />
     </div>
   );

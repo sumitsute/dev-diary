@@ -7,6 +7,7 @@ interface PaginationControlsProps {
   pagination: PaginationInfo;
   basePath: string;
   searchQuery?: string;
+  otherParams?: Record<string, string>;
 }
 
 function getPageNumbers(current: number, total: number): (number | '...')[] {
@@ -36,6 +37,7 @@ export default function PaginationControls({
   pagination,
   basePath,
   searchQuery,
+  otherParams,
 }: PaginationControlsProps) {
   const { page, totalPages } = pagination;
 
@@ -46,9 +48,17 @@ export default function PaginationControls({
   const buildUrl = (newPage: number) => {
     const params = new URLSearchParams();
     params.set('page', newPage.toString());
+
     if (searchQuery) {
       params.set('q', searchQuery);
     }
+
+    Object.entries(otherParams ?? {}).forEach(([key, value]) => {
+      if (key !== 'page' && value) {
+        params.set(key, value);
+      }
+    });
+
     return `${basePath}?${params.toString()}`;
   };
 
