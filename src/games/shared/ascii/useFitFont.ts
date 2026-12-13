@@ -37,6 +37,7 @@ export function useFitFont(columns: number): FitFont {
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(container);
+    observer.observe(probe);
     document.fonts?.ready.then(fit).catch(() => undefined);
     return () => observer.disconnect();
   }, [columns]);

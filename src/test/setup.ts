@@ -14,6 +14,10 @@ vi.mock('next/navigation', () => ({
   useParams: () => ({}),
 }))
 
+vi.mock('next/font/local', () => ({
+  default: () => ({ className: '', style: { fontFamily: 'monospace' } }),
+}))
+
 // Mock environment variables
 vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://test.supabase.co')
 vi.stubEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY', 'test-key')

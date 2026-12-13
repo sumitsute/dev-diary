@@ -1,16 +1,21 @@
 'use client'
 
 import React, { useMemo, type ReactNode } from 'react';
+import localFont from 'next/font/local';
 import { cn } from '@/lib/utils';
 import { AsciiGrid, GridContext } from './AsciiGrid';
 import { canvasSize, type Canvas } from './canvas';
 import { PROBE_TEXT, useFitFont } from './useFitFont';
 
-/**
- * Fonts that carry the box-drawing characters themselves, so every cell of a
- * row comes from one font and the columns stay aligned.
- */
-const GRID_FONT = "'Cascadia Mono', Consolas, 'SF Mono', Menlo, 'DejaVu Sans Mono', 'Liberation Mono', monospace";
+const gridFont = localFont({
+  src: [
+    { path: './fonts/JetBrainsMono-Regular.woff2', weight: '400' },
+    { path: './fonts/JetBrainsMono-Bold.woff2', weight: '700' },
+  ],
+  fallback: ['monospace'],
+  adjustFontFallback: false,
+});
+const GRID_FONT = gridFont.style.fontFamily;
 
 /** Each row is this many em tall; overlays line up with the grid through it. */
 export const LINE_HEIGHT_EM = 1.2;
