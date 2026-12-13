@@ -41,13 +41,15 @@ function drawWindow(canvas: Canvas, screen: Rect, win: PlacedWindow): void {
 function drawMonitor(canvas: Canvas, monitor: MonitorSpec, desk: DeskState): void {
   const { x, y, w, h } = monitor.rect;
   box(canvas, monitor.rect, 'round', 'device');
-  // A short neck flaring straight into a rounded foot, centred under the frame.
-  const neck = x + Math.floor(w / 2) - 2;
-  put(canvas, neck, y + h - 1, '┬───┬', 'device');
-  put(canvas, neck - 4, y + h, '╭───╯   ╰───╮', 'device');
-  put(canvas, neck - 4, y + h + 1, '╰───────────╯', 'device');
   const label = `${MONITOR_NAMES[monitor.id]} · ${laptopShownOn(desk, monitor.id)}`;
   put(canvas, x + Math.floor((w - label.length) / 2), y + h + 2, label, 'label');
+}
+
+function drawArm(canvas: Canvas): void {
+  const { x, y, h } = MONITORS[1].rect;
+  put(canvas, x - 2, y + h - 1, '┬╯╰┬', 'device');
+  put(canvas, x - 6, y + h, '╭───╯  ╰───╮', 'device');
+  put(canvas, x - 6, y + h + 1, '╰──────────╯', 'device');
 }
 
 function drawLaptop(canvas: Canvas, laptop: LaptopSpec): void {
@@ -113,6 +115,7 @@ export function drawDesk(desk: DeskState, windows: ScreenWindows): Canvas {
   drawBadge(canvas, BADGE_AT.x, BADGE_AT.y, variant.stateLabel(mode), traits.badgeTone);
 
   MONITORS.forEach((monitor) => drawMonitor(canvas, monitor, desk));
+  drawArm(canvas);
   LAPTOPS.forEach((laptop) => drawLaptop(canvas, laptop));
 
   box(canvas, MAT, 'dotted', 'mat');

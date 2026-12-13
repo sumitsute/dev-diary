@@ -32,8 +32,8 @@ export const MONITOR_NAMES: Readonly<Record<MonitorId, string>> = { m2: 'M2', m1
 
 /** M2 on the left, M1 on the right. M1's USB-C and DP out feed the DisplayPort chain into M2. */
 export const MONITORS: readonly MonitorSpec[] = [
-  { id: 'm2', rect: { x: 6, y: 4, w: 39, h: 12 } },
-  { id: 'm1', rect: { x: 49, y: 4, w: 39, h: 12 } },
+  { id: 'm2', rect: { x: 8, y: 4, w: 39, h: 12 } },
+  { id: 'm1', rect: { x: 47, y: 4, w: 39, h: 12 } },
 ];
 
 export interface LaptopSpec {
@@ -116,19 +116,19 @@ const M1_TO_ROG_LABEL = linkLabel(LINKS.m1ToRog);
 
 // USB-C: M2 down to the LOQ. The HDMI try at M2 used the same path with a different plug.
 const M2_TO_LOQ_STROKES: readonly Stroke[] = [
-  { kind: 'text', x: 8, y: 15, text: '┬' },
-  { kind: 'down', x: 8, y1: 16, y2: 17, ch: '│' },
-  { kind: 'text', x: 1, y: 18, text: '╭──────╯' },
+  { kind: 'text', x: 10, y: 15, text: '┬' },
+  { kind: 'down', x: 10, y1: 16, y2: 17, ch: '│' },
+  { kind: 'text', x: 1, y: 18, text: '╭────────╯' },
   { kind: 'down', x: 1, y1: 19, y2: 26, ch: '│' },
   { kind: 'text', x: 1, y: 27, text: '╰╼' },
 ];
 
 // USB-C: M1 all the way across to the LOQ, stepping under M2's label on the way.
 const M1_TO_LOQ_STROKES: readonly Stroke[] = [
-  { kind: 'text', x: 51, y: 15, text: '┬' },
-  { kind: 'down', x: 51, y1: 16, y2: 17, ch: '│' },
-  { kind: 'text', x: 33, y: 18, text: `╭${'─'.repeat(17)}╯` },
-  { kind: 'text', x: 1, y: 19, text: `╭${'─'.repeat(31)}╯` },
+  { kind: 'text', x: 54, y: 15, text: '┬' },
+  { kind: 'down', x: 54, y1: 16, y2: 17, ch: '│' },
+  { kind: 'text', x: 35, y: 18, text: `╭${'─'.repeat(18)}╯` },
+  { kind: 'text', x: 1, y: 19, text: `╭${'─'.repeat(33)}╯` },
   { kind: 'down', x: 1, y1: 20, y2: 26, ch: '│' },
   { kind: 'text', x: 1, y: 27, text: '╰╼' },
 ];
@@ -176,23 +176,23 @@ export const ROUTES = {
   // USB-C: M2 down to the LOQ.
   m2ToLoq: linkRoute('m2ToLoq', M2_TO_LOQ_STROKES, { x: 3, y: 19 }),
   // HDMI: the first try, the LOQ into M1, before the cable moved to M2.
-  m1ToLoqHdmi: linkRoute('m1ToLoqHdmi', M1_TO_LOQ_STROKES, { x: 35, y: 19 }),
+  m1ToLoqHdmi: linkRoute('m1ToLoqHdmi', M1_TO_LOQ_STROKES, { x: 37, y: 19 }),
   // HDMI: the second try, the LOQ into M2, with the ROG keeping M1.
   m2ToLoqHdmi: linkRoute('m2ToLoqHdmi', M2_TO_LOQ_STROKES, { x: 3, y: 19 }),
   // USB-C: M1 down to the ROG, carrying its picture up and 60 W of power down.
   m1ToRog: linkRoute(
     'm1ToRog',
     [
-      { kind: 'text', x: 86, y: 15, text: '┬' },
-      { kind: 'down', x: 86, y1: 16, y2: 17, ch: '│' },
-      { kind: 'text', x: 86, y: 18, text: '╰──────╮' },
+      { kind: 'text', x: 84, y: 15, text: '┬' },
+      { kind: 'down', x: 84, y1: 16, y2: 17, ch: '│' },
+      { kind: 'text', x: 84, y: 18, text: '╰────────╮' },
       { kind: 'down', x: 93, y1: 19, y2: 26, ch: '│' },
     ],
     { x: 92 - M1_TO_ROG_LABEL.length, y: 19 },
     [{ kind: 'text', x: 92, y: 27, text: '╾╯' }],
   ),
   // USB-C: M1 all the way across to the LOQ, stepping under M2's label on the way.
-  m1ToLoq: linkRoute('m1ToLoq', M1_TO_LOQ_STROKES, { x: 35, y: 19 }),
+  m1ToLoq: linkRoute('m1ToLoq', M1_TO_LOQ_STROKES, { x: 37, y: 19 }),
 } satisfies Record<string, Route>;
 
 /** The picture area of a monitor: everything inside its thin frame. */
