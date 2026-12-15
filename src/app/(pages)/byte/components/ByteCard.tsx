@@ -12,7 +12,6 @@ import ViewCounter from "@/components/shared/ViewCounter";
 type ByteCardProps = {
   byte: Byte;
   className?: string;
-  pageNumber?: number;
 };
 
 function formatRelativeTime(dateString: string): string {
@@ -35,12 +34,11 @@ function formatRelativeTime(dateString: string): string {
   }).toLowerCase();
 }
 
-const ByteCard = ({ byte, className, pageNumber = 1 }: ByteCardProps) => {
+const ByteCard = ({ byte, className }: ByteCardProps) => {
   const router = useRouter();
 
   const openModal = () => {
-    const pageParam = pageNumber > 1 ? `&page=${pageNumber}` : '';
-    router.push(`/byte?byte=${byte.byte_serial}${pageParam}`, { scroll: false });
+    router.push(`/byte?byte=${byte.byte_serial}`, { scroll: false });
   };
 
   return (

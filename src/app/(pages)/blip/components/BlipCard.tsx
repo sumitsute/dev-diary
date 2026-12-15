@@ -12,7 +12,6 @@ import ViewCounter from "@/components/shared/ViewCounter";
 type BlipCardProps = {
   blip: Blip;
   className?: string;
-  pageNumber?: number;
 };
 
 function formatRelativeTime(dateString: string): string {
@@ -35,12 +34,11 @@ function formatRelativeTime(dateString: string): string {
   }).toLowerCase();
 }
 
-const BlipCard = ({ blip, className, pageNumber = 1 }: BlipCardProps) => {
+const BlipCard = ({ blip, className }: BlipCardProps) => {
   const router = useRouter();
 
   const openModal = () => {
-    const pageParam = pageNumber > 1 ? `&page=${pageNumber}` : '';
-    router.push(`/blip?blip=${blip.blip_serial}${pageParam}`, { scroll: false });
+    router.push(`/blip?blip=${blip.blip_serial}`, { scroll: false });
   };
 
   return (

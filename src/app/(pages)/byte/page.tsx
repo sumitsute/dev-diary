@@ -50,14 +50,14 @@ const BytePage = async (props: Props) => {
         ) : (
           <div className="grid grid-cols-1 gap-2">
             {bytes.map((byte) => (
-              <ByteCard key={byte.id} byte={byte} pageNumber={page} />
+              <ByteCard key={byte.id} byte={byte} />
             ))}
           </div>
         )}
       </div>
 
       <Suspense fallback={null}>
-        <ByteModal bytes={bytes} pageNumber={page} />
+        <ByteModal bytes={bytes} />
       </Suspense>
 
       <PaginationControls

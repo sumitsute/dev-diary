@@ -10,24 +10,67 @@ import TrackView from '@/components/shared/TrackView'
 
 type BlipModalProps = {
   blips: Blip[]
-  pageNumber: number
 }
 
-const BlipModal = ({ blips, pageNumber }: BlipModalProps) => {
+type BlipContextResponse = {
+  item: Blip
+  newer: Blip | null
+  older: Blip | null
+}
+
+type BlipNeighbors = {
+  newerSerial?: string | null
+  olderSerial?: string | null
+}
+
+type BlipModalIndex = {
+  itemsBySerial: Record<string, Blip>
+  neighborsBySerial: Record<string, BlipNeighbors>
+}
+
+function indexBlipPage(blips: Blip[]): BlipModalIndex {
+  const itemsBySerial: Record<string, Blip> = {}
+  const neighborsBySerial: Record<string, BlipNeighbors> = {}
+
+  for (const [index, blip] of blips.entries()) {
+    const newerBlip = blips[index - 1]
+    const olderBlip = blips[index + 1]
+
+    itemsBySerial[blip.blip_serial] = blip
+    neighborsBySerial[blip.blip_serial] = {
+      newerSerial: newerBlip?.blip_serial,
+      olderSerial: olderBlip?.blip_serial,
+    }
+  }
+
+  return { itemsBySerial, neighborsBySerial }
+}
+
+const BlipModal = ({ blips }: BlipModalProps) => {
   const searchParams = useSearchParams()
   const router = useRouter()
 
   const rawParam = searchParams.get('blip')
-  const activeBlip = rawParam ? blips.find((b) => String(b.blip_serial) === rawParam) ?? null : null
+  const activeSerial = rawParam || null
+  const [modalIndex, setModalIndex] = useState<BlipModalIndex>(() => indexBlipPage(blips))
 
-  const currentIndex = activeBlip ? blips.findIndex(b => b.id === activeBlip.id) : -1
-  const newerBlip = currentIndex > 0 ? blips[currentIndex - 1] : null
-  const olderBlip = currentIndex >= 0 && currentIndex < blips.length - 1 ? blips[currentIndex + 1] : null
+  useEffect(() => {
+    const pageIndex = indexBlipPage(blips)
+
+    setModalIndex((current) => ({
+      itemsBySerial: { ...current.itemsBySerial, ...pageIndex.itemsBySerial },
+      neighborsBySerial: { ...current.neighborsBySerial, ...pageIndex.neighborsBySerial },
+    }))
+  }, [blips])
+
+  const activeBlip = activeSerial ? modalIndex.itemsBySerial[activeSerial] ?? null : null
+  const activeNeighbors = activeSerial ? modalIndex.neighborsBySerial[activeSerial] : undefined
+  const newerBlip = activeNeighbors?.newerSerial ? modalIndex.itemsBySerial[activeNeighbors.newerSerial] ?? null : null
+  const olderBlip = activeNeighbors?.olderSerial ? modalIndex.itemsBySerial[activeNeighbors.olderSerial] ?? null : null
 
   const close = useCallback(() => {
-    const pageParam = pageNumber > 1 ? `?page=${pageNumber}` : '';
-    router.push(`/blip${pageParam}`, { scroll: false })
-  }, [router, pageNumber])
+    router.push('/blip', { scroll: false })
+  }, [router])
 
   const [isCopied, setIsCopied] = useState(false)
   const [isModalHovered, setIsModalHovered] = useState(false)
@@ -42,21 +85,76 @@ const BlipModal = ({ blips, pageNumber }: BlipModalProps) => {
 
   const [direction, setDirection] = useState(0)
 
+  const mergeContext = useCallback((context: BlipContextResponse) => {
+    setModalIndex((current) => ({
+      itemsBySerial: {
+        ...current.itemsBySerial,
+        [context.item.blip_serial]: context.item,
+        ...(context.newer ? { [context.newer.blip_serial]: context.newer } : {}),
+        ...(context.older ? { [context.older.blip_serial]: context.older } : {}),
+      },
+      neighborsBySerial: {
+        ...current.neighborsBySerial,
+        [context.item.blip_serial]: {
+          newerSerial: context.newer?.blip_serial ?? null,
+          olderSerial: context.older?.blip_serial ?? null,
+        },
+      },
+    }))
+  }, [])
+
+  const fetchContext = useCallback(async (serial: string): Promise<BlipContextResponse | null> => {
+    const response = await fetch(`/api/blip/${serial}/context`)
+
+    if (!response.ok) {
+      return null
+    }
+
+    const context = await response.json() as BlipContextResponse
+    mergeContext(context)
+    return context
+  }, [mergeContext])
+
+  useEffect(() => {
+    if (!activeSerial) return
+
+    const needsContext = !modalIndex.itemsBySerial[activeSerial]
+      || modalIndex.neighborsBySerial[activeSerial]?.newerSerial === undefined
+      || modalIndex.neighborsBySerial[activeSerial]?.olderSerial === undefined
+
+    if (!needsContext) return
+
+    fetchContext(activeSerial)
+      .catch((error: unknown) => {
+        console.error('Error resolving blip modal context:', error)
+      })
+  }, [activeSerial, fetchContext, modalIndex])
+
+  const goToBlip = useCallback(async (serial: string, nextDirection: number) => {
+    setDirection(nextDirection)
+
+    if (!modalIndex.itemsBySerial[serial]) {
+      const context = await fetchContext(serial)
+
+      if (!context) {
+        return
+      }
+    }
+
+    router.push(`/blip?blip=${serial}`, { scroll: false })
+  }, [fetchContext, modalIndex.itemsBySerial, router])
+
   const goToNewer = useCallback(() => {
     if (newerBlip) {
-      setDirection(-1)
-      const pageParam = pageNumber > 1 ? `&page=${pageNumber}` : '';
-      router.push(`/blip?blip=${newerBlip.blip_serial}${pageParam}`, { scroll: false })
+      void goToBlip(newerBlip.blip_serial, -1)
     }
-  }, [newerBlip, router, pageNumber])
+  }, [goToBlip, newerBlip])
 
   const goToOlder = useCallback(() => {
     if (olderBlip) {
-      setDirection(1)
-      const pageParam = pageNumber > 1 ? `&page=${pageNumber}` : '';
-      router.push(`/blip?blip=${olderBlip.blip_serial}${pageParam}`, { scroll: false })
+      void goToBlip(olderBlip.blip_serial, 1)
     }
-  }, [olderBlip, router, pageNumber])
+  }, [goToBlip, olderBlip])
 
   useEffect(() => {
     if (!activeBlip) return
@@ -107,7 +205,6 @@ const BlipModal = ({ blips, pageNumber }: BlipModalProps) => {
               olderBlip={olderBlip}
               isHovered={isModalHovered}
               direction={direction}
-              pageIndex={pageNumber}
               onNewerClick={goToNewer}
               onOlderClick={goToOlder}
               renderHeaderRight={() => (

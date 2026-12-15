@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Code Review Decision Board - 2026-05-20</title>
+  <style>
+    body { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 0; background: #f8fafc; color: #0f172a; }
+    main { max-width: 1100px; margin: 0 auto; padding: 32px 20px; }
+    h1, h2, h3 { margin: 0 0 12px; }
+    section, article { background: white; border: 1px solid #cbd5e1; border-radius: 8px; padding: 18px; margin: 16px 0; }
+    .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .pill { border: 1px solid #cbd5e1; border-radius: 999px; padding: 8px 10px; background: #f8fafc; }
+    .finding { border-left: 5px solid #2563eb; }
+    .important { border-left-color: #dc2626; }
+    .suggestion { border-left-color: #2563eb; }
+    pre { white-space: pre-wrap; background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 6px; overflow-x: auto; }
+    textarea { width: 100%; min-height: 80px; margin-top: 8px; font: inherit; }
+    label { display: inline-flex; gap: 6px; margin: 6px 14px 6px 0; align-items: center; }
+    .meta { color: #475569; font-size: 0.92rem; }
+    .controls button { margin-right: 8px; padding: 6px 10px; border: 1px solid #94a3b8; border-radius: 6px; background: #fff; cursor: pointer; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Code Review Decision Board</h1>
+  <p><strong>Decision question:</strong> Which findings should be fixed now, deferred, kept as intentional tradeoffs, or discussed?</p>
+
+  <section>
+    <h2>Verdict Summary</h2>
+    <div class="summary">
+      <div class="pill">Critical: 0</div>
+      <div class="pill">Important: 1</div>
+      <div class="pill">Suggestions: 2</div>
+      <div class="pill">Evidence gaps: 2</div>
+    </div>
+    <p class="meta">Build verification: <code>npm run build</code> passed. Runtime browser verification did not complete because the local dev server was not reachable during the Playwright attempt.</p>
+  </section>
+
+  <section>
+    <h2>Filters</h2>
+    <div class="controls">
+      <button onclick="filterFindings('all')">All</button>
+      <button onclick="filterFindings('important')">Important</button>
+      <button onclick="filterFindings('suggestion')">Suggestions</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Dreyfus Lens</h2>
+    <p>The calibration question was asked before final review: "What kind of finding would make this change unmergeable?" No answer was available before artifact creation. The review therefore uses the agent's independent evidence-based standard and marks change-scope hygiene as the only required fix.</p>
+  </section>
+
+  <section>
+    <h2>Overall Notes For Agent</h2>
+    <textarea id="overall-notes" placeholder="Add overall comments, corrections, or instructions for the agent."></textarea>
+  </section>
+
+  <article class="finding important" data-severity="important" data-axis="architecture">
+    <h2>F1 - Important - Change Scope</h2>
+    <p><strong>Location:</strong> <code>docs/SITEMAP_RSS_PRD.md</code>, <code>artifacts/*</code>, and work preview files.</p>
+    <p><strong>Merge impact:</strong> Required before merging this uncommitted set as one change.</p>
+    <p><strong>Confidence:</strong> High. <strong>Evidence strength:</strong> High.</p>
+    <pre>git status --short
+ M src/app/(pages)/work/components/ProjectPage.tsx
+?? artifacts/
+?? docs/SITEMAP_RSS_PRD.md
+?? src/components/work/
+?? src/hooks/usePreviewExpansion.ts</pre>
+    <p><strong>Why this matters:</strong> The work-page preview refactor and the sitemap/RSS PRD are unrelated review domains. Shipping them together makes ownership, revert strategy, and future archaeology harder.</p>
+    <p><strong>Failure scenario:</strong> A future revert for preview behavior also removes unrelated documentation, or a docs-only concern blocks a UI refactor.</p>
+    <p><strong>Suggested fix shape:</strong> Split into separate commits/PRs or leave unrelated docs/artifacts unstaged when merging the preview refactor.</p>
+    <p><strong>Review lesson:</strong> Review the shape of the change set before reviewing individual lines; scope problems are often merge problems.</p>
+    <fieldset>
+      <legend>Human decision</legend>
+      <label><input type="radio" name="F1" value="fix-now">fix-now</label>
+      <label><input type="radio" name="F1" value="defer">defer</label>
+      <label><input type="radio" name="F1" value="keep">keep</label>
+      <label><input type="radio" name="F1" value="needs-discussion">needs-discussion</label>
+    </fieldset>
+    <textarea id="F1-comment" placeholder="Human comment / correction / instruction"></textarea>
+  </article>
+
+  <article class="finding suggestion" data-severity="suggestion" data-axis="readability">
+    <h2>F2 - Suggestion - Nullable Preview Rect Contract</h2>
+    <p><strong>Location:</strong> <code>src/app/(pages)/work/components/ProjectPage.tsx:68</code>, <code>src/components/work/ProjectPreviewFrame.tsx:15</code>.</p>
+    <p><strong>Merge impact:</strong> Optional cleanup.</p>
+    <p><strong>Confidence:</strong> High. <strong>Evidence strength:</strong> High.</p>
+    <pre>// ProjectPage.tsx
+previewRect={previewRect!}
+
+// ProjectPreviewFrame.tsx
+previewRect: PreviewRect;
+...
+{isMounted && previewRect && ( ... )}</pre>
+    <p><strong>Why this matters:</strong> The non-null assertion contradicts the hook's nullable return type. The child component already handles the null case, so the type contract can express reality directly.</p>
+    <p><strong>Failure scenario:</strong> A future edit uses <code>previewRect</code> before the guard because the prop type says it cannot be null.</p>
+    <p><strong>Suggested fix shape:</strong> Change the prop to <code>PreviewRect | null</code> and pass <code>previewRect</code> without assertion.</p>
+    <p><strong>Review lesson:</strong> Avoid non-null assertions at component boundaries when the receiving component already supports absence.</p>
+    <fieldset>
+      <legend>Human decision</legend>
+      <label><input type="radio" name="F2" value="fix-now">fix-now</label>
+      <label><input type="radio" name="F2" value="defer">defer</label>
+      <label><input type="radio" name="F2" value="keep">keep</label>
+      <label><input type="radio" name="F2" value="needs-discussion">needs-discussion</label>
+    </fieldset>
+    <textarea id="F2-comment" placeholder="Human comment / correction / instruction"></textarea>
+  </article>
+
+  <article class="finding suggestion" data-severity="suggestion" data-axis="performance">
+    <h2>F3 - Suggestion - Collapsed Preview Scroll Work</h2>
+    <p><strong>Location:</strong> <code>src/hooks/usePreviewExpansion.ts:141</code>, <code>src/components/work/ProjectPreviewFrame.tsx:61</code>.</p>
+    <p><strong>Merge impact:</strong> Optional unless manual browser testing shows visible drift or jank.</p>
+    <p><strong>Confidence:</strong> Medium. <strong>Evidence strength:</strong> Static review.</p>
+    <pre>// usePreviewExpansion.ts
+window.addEventListener("scroll", updatePreviewMetrics, { passive: true });
+
+// ProjectPreviewFrame.tsx
+className="fixed ..."</pre>
+    <p><strong>Why this matters:</strong> Keeping the collapsed preview fixed means scrolling is simulated by measuring the placeholder and pushing React state updates. This is workable for one frame, but it is more fragile than normal document flow.</p>
+    <p><strong>Failure scenario:</strong> On a busy page or low-powered device, the preview can lag behind scroll or do extra React work while the user scrolls.</p>
+    <p><strong>Suggested fix shape:</strong> Use fixed positioning only while expanded or transitioning, or coalesce scroll measurements with a single pending animation frame.</p>
+    <p><strong>Review lesson:</strong> Animation architecture should return to simple layout when the animation is idle.</p>
+    <fieldset>
+      <legend>Human decision</legend>
+      <label><input type="radio" name="F3" value="fix-now">fix-now</label>
+      <label><input type="radio" name="F3" value="defer">defer</label>
+      <label><input type="radio" name="F3" value="keep">keep</label>
+      <label><input type="radio" name="F3" value="needs-discussion">needs-discussion</label>
+    </fieldset>
+    <textarea id="F3-comment" placeholder="Human comment / correction / instruction"></textarea>
+  </article>
+
+  <section>
+    <h2>Decision + Comment Export</h2>
+    <button onclick="renderExport()">Refresh Export</button>
+    <pre id="export"></pre>
+  </section>
+</main>
+<script>
+function filterFindings(severity) {
+  document.querySelectorAll('.finding').forEach((card) => {
+    card.classList.toggle('hidden', severity !== 'all' && card.dataset.severity !== severity);
+  });
+}
+function decisionFor(id) {
+  const checked = document.querySelector(`input[name="${id}"]:checked`);
+  return checked ? checked.value : '';
+}
+function renderExport() {
+  const ids = ['F1', 'F2', 'F3'];
+  let out = '## Human Decisions And Comments\\n\\n| ID | Decision | Human comment |\\n|---|---|---|\\n';
+  for (const id of ids) {
+    const comment = document.getElementById(`${id}-comment`).value.replaceAll('\\n', ' ');
+    out += `| ${id} | ${decisionFor(id)} | ${comment} |\\n`;
+  }
+  out += '\\n## Overall Notes For Agent\\n\\n' + document.getElementById('overall-notes').value;
+  document.getElementById('export').textContent = out;
+}
+renderExport();
+</script>
+</body>
+</html>

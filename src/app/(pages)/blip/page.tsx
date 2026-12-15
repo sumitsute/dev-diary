@@ -54,14 +54,14 @@ const BlipPage = async (props: Props) => {
         ) : (
           <div className="grid grid-cols-1 gap-2">
             {blips.map((blip) => (
-              <BlipCard key={blip.id} blip={blip} pageNumber={page} />
+              <BlipCard key={blip.id} blip={blip} />
             ))}
           </div>
         )}
       </div>
 
       <Suspense fallback={null}>
-        <BlipModal blips={blips} pageNumber={page} />
+        <BlipModal blips={blips} />
       </Suspense>
 
       <PaginationControls

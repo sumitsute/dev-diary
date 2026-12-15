@@ -10,24 +10,67 @@ import TrackView from '@/components/shared/TrackView'
 
 type ByteModalProps = {
   bytes: Byte[]
-  pageNumber: number
 }
 
-const ByteModal = ({ bytes, pageNumber }: ByteModalProps) => {
+type ByteContextResponse = {
+  item: Byte
+  newer: Byte | null
+  older: Byte | null
+}
+
+type ByteNeighbors = {
+  newerSerial?: string | null
+  olderSerial?: string | null
+}
+
+type ByteModalIndex = {
+  itemsBySerial: Record<string, Byte>
+  neighborsBySerial: Record<string, ByteNeighbors>
+}
+
+function indexBytePage(bytes: Byte[]): ByteModalIndex {
+  const itemsBySerial: Record<string, Byte> = {}
+  const neighborsBySerial: Record<string, ByteNeighbors> = {}
+
+  for (const [index, byte] of bytes.entries()) {
+    const newerByte = bytes[index - 1]
+    const olderByte = bytes[index + 1]
+
+    itemsBySerial[byte.byte_serial] = byte
+    neighborsBySerial[byte.byte_serial] = {
+      newerSerial: newerByte?.byte_serial,
+      olderSerial: olderByte?.byte_serial,
+    }
+  }
+
+  return { itemsBySerial, neighborsBySerial }
+}
+
+const ByteModal = ({ bytes }: ByteModalProps) => {
   const searchParams = useSearchParams()
   const router = useRouter()
 
   const rawParam = searchParams.get('byte')
-  const activeByte = rawParam ? bytes.find((b) => String(b.byte_serial) === rawParam) ?? null : null
+  const activeSerial = rawParam || null
+  const [modalIndex, setModalIndex] = useState<ByteModalIndex>(() => indexBytePage(bytes))
 
-  const currentIndex = activeByte ? bytes.findIndex(b => b.id === activeByte.id) : -1
-  const newerByte = currentIndex > 0 ? bytes[currentIndex - 1] : null
-  const olderByte = currentIndex >= 0 && currentIndex < bytes.length - 1 ? bytes[currentIndex + 1] : null
+  useEffect(() => {
+    const pageIndex = indexBytePage(bytes)
+
+    setModalIndex((current) => ({
+      itemsBySerial: { ...current.itemsBySerial, ...pageIndex.itemsBySerial },
+      neighborsBySerial: { ...current.neighborsBySerial, ...pageIndex.neighborsBySerial },
+    }))
+  }, [bytes])
+
+  const activeByte = activeSerial ? modalIndex.itemsBySerial[activeSerial] ?? null : null
+  const activeNeighbors = activeSerial ? modalIndex.neighborsBySerial[activeSerial] : undefined
+  const newerByte = activeNeighbors?.newerSerial ? modalIndex.itemsBySerial[activeNeighbors.newerSerial] ?? null : null
+  const olderByte = activeNeighbors?.olderSerial ? modalIndex.itemsBySerial[activeNeighbors.olderSerial] ?? null : null
 
   const close = useCallback(() => {
-    const pageParam = pageNumber > 1 ? `?page=${pageNumber}` : '';
-    router.push(`/byte${pageParam}`, { scroll: false })
-  }, [router, pageNumber])
+    router.push('/byte', { scroll: false })
+  }, [router])
 
   const [isCopied, setIsCopied] = useState(false)
   const [isModalHovered, setIsModalHovered] = useState(false)
@@ -42,21 +85,76 @@ const ByteModal = ({ bytes, pageNumber }: ByteModalProps) => {
 
   const [direction, setDirection] = useState(0)
 
+  const mergeContext = useCallback((context: ByteContextResponse) => {
+    setModalIndex((current) => ({
+      itemsBySerial: {
+        ...current.itemsBySerial,
+        [context.item.byte_serial]: context.item,
+        ...(context.newer ? { [context.newer.byte_serial]: context.newer } : {}),
+        ...(context.older ? { [context.older.byte_serial]: context.older } : {}),
+      },
+      neighborsBySerial: {
+        ...current.neighborsBySerial,
+        [context.item.byte_serial]: {
+          newerSerial: context.newer?.byte_serial ?? null,
+          olderSerial: context.older?.byte_serial ?? null,
+        },
+      },
+    }))
+  }, [])
+
+  const fetchContext = useCallback(async (serial: string): Promise<ByteContextResponse | null> => {
+    const response = await fetch(`/api/byte/${serial}/context`)
+
+    if (!response.ok) {
+      return null
+    }
+
+    const context = await response.json() as ByteContextResponse
+    mergeContext(context)
+    return context
+  }, [mergeContext])
+
+  useEffect(() => {
+    if (!activeSerial) return
+
+    const needsContext = !modalIndex.itemsBySerial[activeSerial]
+      || modalIndex.neighborsBySerial[activeSerial]?.newerSerial === undefined
+      || modalIndex.neighborsBySerial[activeSerial]?.olderSerial === undefined
+
+    if (!needsContext) return
+
+    fetchContext(activeSerial)
+      .catch((error: unknown) => {
+        console.error('Error resolving byte modal context:', error)
+      })
+  }, [activeSerial, fetchContext, modalIndex])
+
+  const goToByte = useCallback(async (serial: string, nextDirection: number) => {
+    setDirection(nextDirection)
+
+    if (!modalIndex.itemsBySerial[serial]) {
+      const context = await fetchContext(serial)
+
+      if (!context) {
+        return
+      }
+    }
+
+    router.push(`/byte?byte=${serial}`, { scroll: false })
+  }, [fetchContext, modalIndex.itemsBySerial, router])
+
   const goToNewer = useCallback(() => {
     if (newerByte) {
-      setDirection(-1)
-      const pageParam = pageNumber > 1 ? `&page=${pageNumber}` : '';
-      router.push(`/byte?byte=${newerByte.byte_serial}${pageParam}`, { scroll: false })
+      void goToByte(newerByte.byte_serial, -1)
     }
-  }, [newerByte, router, pageNumber])
+  }, [goToByte, newerByte])
 
   const goToOlder = useCallback(() => {
     if (olderByte) {
-      setDirection(1)
-      const pageParam = pageNumber > 1 ? `&page=${pageNumber}` : '';
-      router.push(`/byte?byte=${olderByte.byte_serial}${pageParam}`, { scroll: false })
+      void goToByte(olderByte.byte_serial, 1)
     }
-  }, [olderByte, router, pageNumber])
+  }, [goToByte, olderByte])
 
   useEffect(() => {
     if (!activeByte) return
@@ -107,7 +205,6 @@ const ByteModal = ({ bytes, pageNumber }: ByteModalProps) => {
               olderByte={olderByte}
               isHovered={isModalHovered}
               direction={direction}
-              pageIndex={pageNumber}
               onNewerClick={goToNewer}
               onOlderClick={goToOlder}
               renderHeaderRight={() => (
@@ -154,7 +251,7 @@ const ByteModal = ({ bytes, pageNumber }: ByteModalProps) => {
                 </div>
               )}
             />
-            {activeByte && <TrackView type="byte" identifier={activeByte.byte_serial} />}
+            <TrackView type="byte" identifier={activeByte.byte_serial} />
           </m.div>
         </m.div>
       )}

@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Review — docs/SITEMAP_RSS_PRD.md</title>
+<style>
+  :root {
+    --bg: #FAF9F5; --paper: #FFF; --ink: #141413;
+    --red: #D14343; --red-bg: #FEF2F2;
+    --amber: #D97757; --amber-bg: #FFF7ED;
+    --green: #4D8C4D; --green-bg: #F0F9F0;
+    --blue: #4A7FB5; --blue-bg: #F0F5FA;
+    --gray: #87867F; --gray-bg: #F0EEE6;
+    --bdr: #D1CFC5; --bdr-light: #E6E3DA;
+    --serif: ui-serif, Georgia, Times, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 28px 120px; }
+
+  /* ── masthead ─────────────────────────── */
+  .masthead { padding: 48px 0 32px; border-bottom: 1.5px solid var(--bdr); margin-bottom: 28px; }
+  .masthead .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--gray); display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .masthead .eyebrow::before { content: ""; width: 20px; height: 1.5px; background: var(--amber); }
+  .masthead h1 { font-family: var(--serif); font-weight: 500; font-size: 28px; margin: 0 0 6px; letter-spacing: -.01em; }
+  .masthead .meta { font-size: 13.5px; color: var(--gray); display: flex; gap: 20px; flex-wrap: wrap; }
+  .masthead .meta span { display: flex; align-items: center; gap: 5px; }
+
+  /* ── summary bar ──────────────────────── */
+  .summary-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 12px; margin-bottom: 32px; }
+  .stat { background: var(--paper); border: 1.5px solid var(--bdr); border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  .stat .n { font-family: var(--serif); font-size: 32px; font-weight: 500; line-height: 1; }
+  .stat.crit .n { color: var(--red); } .stat.req .n { color: var(--amber); } .stat.nit .n { color: var(--blue); } .stat.ok .n { color: var(--green); }
+  .stat .label { font-size: 12.5px; color: var(--gray); }
+
+  /* ── filters ──────────────────────────── */
+  .filters { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+  .filters button { font-size: 12px; padding: 6px 14px; border: 1.5px solid var(--bdr); border-radius: 999px; background: var(--paper); color: var(--ink); cursor: pointer; font-family: var(--mono); transition: all 120ms; }
+  .filters button:hover { border-color: var(--ink); }
+  .filters button.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .filters .sep { width: 1.5px; background: var(--bdr-light); margin: 0 4px; align-self: stretch; }
+
+  /* ── section header ───────────────────── */
+  .sec-label { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--gray); margin: 32px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--bdr-light); }
+
+  /* ── finding card ─────────────────────── */
+  .finding { background: var(--paper); border: 1.5px solid var(--bdr); border-radius: 12px; margin-bottom: 16px; overflow: hidden; transition: border-color 120ms, box-shadow 120ms; }
+  .finding:hover { border-color: var(--ink); box-shadow: 0 4px 16px rgba(20,20,19,.06); }
+  .finding.critical { border-left: 4px solid var(--red); }
+  .finding.required { border-left: 4px solid var(--amber); }
+  .finding.nit { border-left: 4px solid var(--blue); }
+  .finding.ok { border-left: 4px solid var(--green); }
+  .finding.hidden { display: none; }
+
+  .find-head { padding: 16px 20px; display: flex; align-items: flex-start; gap: 14px; cursor: pointer; }
+  .find-head .sev { font-family: var(--mono); font-size: 10px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; flex-shrink: 0; margin-top: 1px; }
+  .critical .sev { background: var(--red-bg); color: var(--red); }
+  .required .sev { background: var(--amber-bg); color: var(--amber); }
+  .nit .sev { background: var(--blue-bg); color: var(--blue); }
+  .ok .sev { background: var(--green-bg); color: var(--green); }
+
+  .find-head .body { flex: 1; }
+  .find-head .title { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+  .find-head .loc { font-family: var(--mono); font-size: 11px; color: var(--gray); }
+
+  .find-detail { padding: 0 20px 18px; display: none; }
+  .finding.open .find-detail { display: block; }
+  .finding.open .find-head { border-bottom: 1px solid var(--bdr-light); }
+
+  .find-detail .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 14px; }
+  @media (max-width: 700px) { .find-detail .cols { grid-template-columns: 1fr; } }
+  .find-detail .col-label { font-family: var(--mono); font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--gray); margin-bottom: 6px; }
+  .find-detail .prd-quote { background: var(--gray-bg); border-radius: 8px; padding: 12px 14px; font-size: 13px; line-height: 1.6; border-left: 3px solid var(--bdr); }
+  .find-detail .code-block { background: #1e1e1e; color: #d4d4d4; border-radius: 8px; padding: 12px 14px; font-family: var(--mono); font-size: 12px; line-height: 1.6; overflow-x: auto; white-space: pre; }
+  .find-detail .code-block .hl { color: #F4A261; }
+  .find-detail .code-block .cm { color: #6A9955; }
+
+  /* ── decision row ─────────────────────── */
+  .decision { padding: 14px 20px; background: var(--gray-bg); border-top: 1.5px solid var(--bdr-light); display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .decision .q { font-size: 13.5px; font-weight: 500; margin-right: auto; min-width: 140px; }
+  .decision label { font-size: 12.5px; display: flex; align-items: center; gap: 5px; cursor: pointer; padding: 5px 10px; border-radius: 6px; transition: background 100ms; }
+  .decision label:hover { background: var(--bdr-light); }
+  .decision input[type="radio"] { accent-color: var(--ink); }
+
+  /* ── actions ──────────────────────────── */
+  .actions { margin-top: 32px; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .actions .btn { font-family: var(--mono); font-size: 13px; padding: 10px 20px; border-radius: 8px; cursor: pointer; border: 1.5px solid var(--bdr); background: var(--paper); color: var(--ink); transition: all 120ms; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+  .actions .btn:hover { border-color: var(--ink); }
+  .actions .btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .actions .btn.primary:hover { opacity: .85; }
+  .actions .hint { font-size: 12px; color: var(--gray); }
+
+  /* ── context box ──────────────────────── */
+  .context { background: var(--paper); border: 1.5px solid var(--bdr); border-radius: 10px; padding: 16px 20px; margin-bottom: 24px; font-size: 13.5px; }
+  .context strong { display: block; margin-bottom: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ══════════════════════════════════════════ masthead -->
+  <header class="masthead">
+    <div class="eyebrow">Code Review · Annotated Diff</div>
+    <h1>SITEMAP_RSS_PRD.md</h1>
+    <div class="meta">
+      <span>📄 docs/SITEMAP_RSS_PRD.md</span>
+      <span>📏 206 lines</span>
+      <span>🆕 New file (untracked)</span>
+      <span>📅 2026-05-13</span>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════ context -->
+  <div class="context">
+    <strong>What was reviewed</strong>
+    A PRD documenting the existing sitemap.xml and feed.xml implementation, with known gaps and a suggested next iteration. This is a documentation artifact, not executable code. Reviewed against the actual source files it references to verify accuracy and flag missing information.
+  </div>
+
+  <!-- ══════════════════════════════════════════ summary -->
+  <div class="summary-bar">
+    <div class="stat crit"><span class="n">2</span><span class="label">Critical — must fix</span></div>
+    <div class="stat req"><span class="n">4</span><span class="label">Required — should fix</span></div>
+    <div class="stat nit"><span class="n">3</span><span class="label">Nit — optional</span></div>
+    <div class="stat ok"><span class="n">5</span><span class="label">Verified accurate</span></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ filters -->
+  <div class="filters">
+    <button class="active" onclick="filter('all')">All</button>
+    <button onclick="filter('critical')">Critical</button>
+    <button onclick="filter('required')">Required</button>
+    <button onclick="filter('nit')">Nit</button>
+    <span class="sep"></span>
+    <button onclick="expandAll()">Expand all</button>
+    <button onclick="collapseAll()">Collapse all</button>
+  </div>
+
+  <!-- ══════════════════════════════════════════ CRITICAL -->
+  <div class="sec-label">Critical — must fix</div>
+
+  <!-- finding 1 -->
+  <article class="finding critical open" data-sev="critical" id="f1">
+    <div class="find-head" onclick="toggle(this.parentElement)">
+      <span class="sev">Critical</span>
+      <div class="body">
+        <div class="title">Sitemap has no error handling on Supabase fetches — PRD correctly flags this but undersells the blast radius</div>
+        <div class="loc">PRD line: "Sitemap route does not currently wrap dynamic fetches in try/catch" &nbsp;|&nbsp; Verified in route.ts:73-91</div>
+      </div>
+    </div>
+    <div class="find-detail">
+      <div class="cols">
+        <div>
+          <div class="col-label">PRD claims</div>
+          <div class="prd-quote">"Sitemap route does not currently wrap dynamic fetches in <code>try/catch</code>, so a Supabase failure can fail the entire XML response."</div>
+        </div>
+        <div>
+          <div class="col-label">Code evidence</div>
+          <div class="code-block"><span class="cm">// route.ts:73-91 — no try/catch anywhere</span>
+<span class="hl">const { data: bytes } = await supabase</span>
+<span class="hl">  .from('bytes')</span>
+<span class="hl">  .select('byte_serial, created_at')</span>
+
+<span class="hl">const { data: blips } = await supabase</span>
+<span class="hl">  .from('blips')</span>
+<span class="hl">  .select('blip_serial, created_at, updated_at')</span>
+<span class="cm">// ↑ any Supabase outage = 500 on /sitemap.xml</span></div>
+        </div>
+      </div>
+      <p style="font-size:13px; color:var(--gray)"><strong>Why critical:</strong> Feed.xml route <em>does</em> have try/catch (route.ts:7-25). The asymmetry means sitemap fails hard while RSS degrades gracefully. The PRD notes the gap but doesn't flag that the fix pattern already exists in the same codebase — this is a 10-minute fix, not a design question.</p>
+    </div>
+    <div class="decision">
+      <span class="q">Fix now or defer?</span>
+      <label><input type="radio" name="f1" value="fix-now"> Fix now — add try/catch matching feed.xml pattern</label>
+      <label><input type="radio" name="f1" value="defer"> Defer — create a task</label>
+    </div>
+  </article>
+
+  <!-- finding 2 -->
+  <article class="finding critical" data-sev="critical" id="f2">
+    <div class="find-head" onclick="toggle(this.parentElement)">
+      <span class="sev">Critical</span>
+      <div class="body">
+        <div class="title">RSS byte URL format is inconsistent with sitemap — PRD notes it but doesn't flag it as a live bug</div>
+        <div class="loc">PRD line: "RSS byte item links currently use /byte?byte={serial}" &nbsp;|&nbsp; Verified in formatters.ts:38</div>
+      </div>
+    </div>
+    <div class="find-detail">
+      <div class="cols">
+        <div>
+          <div class="col-label">PRD claims</div>
+          <div class="prd-quote">"RSS byte item links currently use <code>/byte?byte={serial}</code> in <code>src/lib/feed/formatters.ts</code>, while sitemap and most canonical site links use <code>/byte/{serial}</code>."</div>
+        </div>
+        <div>
+          <div class="col-label">Code evidence</div>
+          <div class="code-block"><span class="cm">// formatters.ts:38 — query param, not path segment</span>
+<span class="hl">link: `${siteUrl}/byte?byte=${byte.byte_serial}`</span>
+
+<span class="cm">// sitemap/route.ts:83 — path segment (correct)</span>
+<span class="hl">url: buildCanonicalUrl(`/byte/${byte.byte_serial}`)</span></div>
+        </div>
+      </div>
+      <p style="font-size:13px; color:var(--gray)"><strong>Why critical:</strong> This is not just a documentation note — it's a live inconsistency that means RSS subscribers clicking byte links get a different URL pattern than every other surface. The PRD frames the fix as item #1 in "Suggested Next Iteration" but this is already deployed and serving wrong links <em>right now</em>.</p>
+    </div>
+    <div class="decision">
+      <span class="q">Fix now or defer?</span>
+      <label><input type="radio" name="f2" value="fix-now"> Fix now — align to /byte/{serial}</label>
+      <label><input type="radio" name="f2" value="defer"> Defer — create a task</label>
+    </div>
+  </article>
+
+  <!-- ══════════════════════════════════════════ REQUIRED -->
+  <div class="sec-label">Required — should fix</div>
+
+  <!-- finding 3 -->
+  <article class="finding required" data-sev="required" id="f3">
+    <div class="find-head" onclick="toggle(this.parentElement)">
+      <span class="sev">Required</span>
+      <div class="body">
+        <div class="title">PRD is missing the source file list for the metadata/layout claim</div>
+        <div class="loc">PRD line: "RSS &lt;link rel=&quot;alternate&quot;&gt; metadata: src/app/layout.tsx"</div>
+      </div>
+    </div>
+    <div class="find-detail">
+      <p style="font-size:13px">The PRD lists <code>src/app/layout.tsx</code> for RSS metadata but does not include it in the "Source References" section at the bottom. Every other referenced file is listed. This is a documentation completeness gap — anyone tracing the system from this PRD would miss the metadata injection point.</p>
+    </div>
+    <div class="decision">
+      <span class="q">Fix now or defer?</span>
+      <label><input type="radio" name="f3" value="fix-now"> Fix now — add to Source References</label>
+      <label><input type="radio" name="f3" value="defer"> Defer — note for next pass</label>
+    </div>
+  </article>
+
+  <!-- finding 4 -->
+  <article class="finding required" data-sev="required" id="f4">
+    <div class="find-head" onclick="toggle(this.parentElement)">
+      <span class="sev">Required</span>
+      <div class="body">
+        <div class="title">Stylesheet injection is inconsistent between sitemap and RSS — PRD doesn't note the asymmetry</div>
+        <div class="loc">PRD describes both as "attach <?xml-stylesheet ...>" but implementation differs</div>
+      </div>
+    </div>
+    <div class="find-detail">
+      <div class="cols">
+        <div>
+          <div class="col-label">Sitemap (template literal)</div>
+          <div class="code-block"><span class="cm">// route.ts:98 — stylesheet baked into template</span>
+const xml = `&lt;?xml version="1.0"?&gt;
+<span class="hl">&lt;?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?&gt;</span>
+&lt;urlset ...&gt;</div>
+        </div>
+        <div>
+          <div class="col-label">RSS (string replace)</div>
+          <div class="code-block"><span class="cm">// feed.xml/route.ts:10-13 — post-hoc injection</span>
+const feedWithXslt = feed.replace(
+  '&lt;?xml version="1.0" encoding="UTF-8"?&gt;',
+  <span class="hl">'&lt;?xml version="1.0"?&gt;\n&lt;?xml-stylesheet ...?&gt;'</span>
+);</div>
+        </div>
+      </div>
+      <p style="font-size:13px; color:var(--gray)"><strong>Why required:</strong> Two different approaches for the same thing. The string-replace approach in RSS is fragile (depends on exact XML declaration string). The PRD should note this as a technical debt item — it's not a bug but it's a maintenance hazard.</p>
+    </div>
+    <div class="decision">
+      <span class="q">Fix now or defer?</span>
+      <label><input type="radio" name="f4" value="fix-now"> Fix now — unify approach</label>
+      <label><input type="radio" name="f4" value="defer"> Defer — create a task</label>
+    </div>
+  </article>
+
+  <!-- finding 5 -->
+  <article class="finding required" data-sev="required" id="f5">
+    <div class="find-head" onclick="toggle(this.parentElement)">
+      <span class="sev">Required</span>
+      <div class="body">
+        <div class="title">PRD says "RSS currently includes bloqs and bytes, but not blips or projects" — verified, but PRD doesn't say whether this is intentional</div>
+        <div class="loc">PRD Known Gaps &nbsp;|&nbsp; Verified in generator.ts:16-20</div>
+      </div>
+    </div>
+    <div class="find-detail">
+      <p style="font-size:13px">The PRD lists this as a "Known Gap" but doesn't state whether the exclusion of blips/projects from RSS is deliberate (editorial choice) or accidental (oversight). The Non-Goals section says "Full-text article syndication in RSS" is out of scope, but project/blip summaries are the same shape as byte summaries. This ambiguity could send a future implementer down the wrong path.</p>
+    </div>
+    <div class="decision">
+      <span class="q">Fix now or defer?</span>
+      <label><input type="radio" name="f5" value="clarify"> Clarify — add editorial intent to PRD</label>
+      <label><input type="radio" name="f5" value="defer"> Defer — ask during implementation</label>
+    </div>
+  </article>
+
+  <!-- finding 6 -->
+  <article class="finding required" data-sev="required" id="f6">
+    <div class="find-head" onclick="toggle(this.parentElement)">
+      <span class="sev">Required</span>
+      <div class="body">
+        <div class="title">PRD claims feed.xml "returns JSON error payload on failure" — verified, but sitemap asymmetry makes this a misleading description of system behavior</div>
+        <div class="loc">PRD Implementation Details / RSS pipeline &nbsp;|&nbsp; Verified in feed.xml/route.ts:17-20</div>
+      </div>
+    </div>
+    <div class="find-detail">
+      <p style="font-size:13px">The PRD accurately describes the feed.xml behavior but doesn't contrast it with the sitemap's lack of error handling. A reader who skims the RSS section and assumes the sitemap behaves similarly would be wrong. The PRD should either describe both or explicitly note the gap in the sitemap section (which it does in Known Gaps, but not in the Implementation Details section where the asymmetry is most visible).</p>
+    </div>
+    <div class="decision">
+      <span class="q">Fix now or defer?</span>
+      <label><input type="radio" name="f6" value="fix-now"> Cross-reference the gap in sitemap's Implementation Details section</label>
+      <label><input type="radio" name="f6" value="defer"> Defer — acceptable as-is</label>
+    </div>
+  </article>
+
+  <!-- ══════════════════════════════════════════ NITS -->
+  <div class="sec-label">Nits — optional polish</div>
+
+  <!-- finding 7 -->
+  <article class="finding nit" data-sev="nit" id="f7">
+    <div class="find-head" onclick="toggle(this.parentElement)">
+      <span class="sev">Nit</span>
+      <div class="body">
+        <div class="title">The "Resume-Spec Raw Material" section is useful but belongs in a separate document</div>
+        <div class="loc">PRD lines 172-206</div>
+      </div>
+    </div>
+    <div class="find-detail">
+      <p style="font-size:13px">The resume-focused framing at the bottom is valuable but blurs the document's purpose. A PRD should describe what to build; resume bullets describe how to sell what was built. Consider extracting to a <code>docs/resume/sitemap-rss.md</code> or similar, and linking from the PRD.</p>
+    </div>
+    <div class="decision">
+      <span class="q">Act on this?</span>
+      <label><input type="radio" name="f7" value="extract"> Extract to separate file</label>
+      <label><input type="radio" name="f7" value="keep"> Keep as-is — it's useful here</label>
+    </div>
+  </article>
+
+  <!-- finding 8 -->
+  <article class="finding nit" data-sev="nit" id="f8">
+    <div class="find-head" onclick="toggle(this.parentElement)">
+      <span class="sev">Nit</span>
+      <div class="body">
+        <div class="title">Duplicated XML escaping noted in PRD — verified, but PRD doesn't mention the string-replace stylesheet injection as a similar duplication pattern</div>
+        <div class="loc">PRD Known Gaps &nbsp;|&nbsp; escapeXml in route.ts:36-42 and formatters.ts:11-15</div>
+      </div>
+    </div>
+    <div class="find-detail">
+      <p style="font-size:13px">The PRD correctly identifies duplicated <code>escapeXml</code> logic. But the XSLT stylesheet injection is also duplicated (template literal in sitemap, string replace in RSS). These are the same class of problem — "two XML generators, divergent utility sharing." The PRD's "extract shared XML helpers" suggestion should explicitly include stylesheet injection as part of the shared utility scope.</p>
+    </div>
+    <div class="decision">
+      <span class="q">Act on this?</span>
+      <label><input type="radio" name="f8" value="fix-now"> Expand PRD note to include stylesheet unification</label>
+      <label><input type="radio" name="f8" value="defer"> Defer — implicit in "shared XML helpers"</label>
+    </div>
+  </article>
+
+  <!-- finding 9 -->
+  <article class="finding nit" data-sev="nit" id="f9">
+    <div class="find-head" onclick="toggle(this.parentElement)">
+      <span class="sev">Nit</span>
+      <div class="body">
+        <div class="title">PRD uses "revalidate" terminology but doesn't explain that this is Next.js ISR, not HTTP cache-control alone</div>
+        <div class="loc">PRD lines: "Cache and revalidate every 6 hours"</div>
+      </div>
+    </div>
+    <div class="find-detail">
+      <p style="font-size:13px">The PRD says "Cache and revalidate every 6 hours." The implementation uses both <code>export const revalidate = 21600</code> (Next.js ISR) AND explicit Cache-Control headers. These are different mechanisms. A reader unfamiliar with Next.js might think the cache-control header alone drives the behavior. Worth a one-line clarification.</p>
+    </div>
+    <div class="decision">
+      <span class="q">Act on this?</span>
+      <label><input type="radio" name="f9" value="clarify"> Add clarification about ISR vs. cache headers</label>
+      <label><input type="radio" name="f9" value="defer"> Defer — clear enough</label>
+    </div>
+  </article>
+
+  <!-- ══════════════════════════════════════════ VERIFIED -->
+  <div class="sec-label">Verified accurate ✓</div>
+
+  <article class="finding ok" data-sev="ok">
+    <div class="find-head" onclick="toggle(this.parentElement)">
+      <span class="sev">Verified</span>
+      <div class="body">
+        <div class="title">Source file inventory is complete and accurate</div>
+        <div class="loc">PRD Confirmation section &amp; Source References</div>
+      </div>
+    </div>
+    <div class="find-detail"><p style="font-size:13px">All 8 referenced source files exist at the stated paths. The Confirmation section accurately maps each responsibility to the correct file. (One exception: layout.tsx is missing from Source References — flagged separately.)</p></div>
+  </article>
+  <article class="finding ok" data-sev="ok">
+    <div class="find-head" onclick="toggle(this.parentElement)">
+      <span class="sev">Verified</span>
+      <div class="body">
+        <div class="title">Content source enumeration matches implementation</div>
+        <div class="loc">PRD Current Data Sources &nbsp;|&nbsp; Cross-referenced with route.ts and generator.ts</div>
+      </div>
+    </div>
+    <div class="find-detail"><p style="font-size:13px">Sitemap sources (static metadata, MDX bloqs, projects, bytes from Supabase, blips from Supabase) all confirmed. RSS sources (MDX bloqs, bytes from service layer) confirmed.</p></div>
+  </article>
+  <article class="finding ok" data-sev="ok">
+    <div class="find-head" onclick="toggle(this.parentElement)">
+      <span class="sev">Verified</span>
+      <div class="body">
+        <div class="title">Functional requirements are accurate against implementation</div>
+        <div class="loc">PRD Functional Requirements &nbsp;|&nbsp; Verified against route.ts, generator.ts, formatters.ts</div>
+      </div>
+    </div>
+    <div class="find-detail"><p style="font-size:13px">Sitemap: XML from /sitemap.xml, all entry types present, all 4 attributes per entry, canonical URLs, XML escaping, XSL stylesheet, 6h revalidation — all confirmed. RSS: XML from /feed.xml, bloqs+bytes merged, RSS 2.0+Atom self-link, all item fields present, 50-item limit, XSL stylesheet, 6h revalidation — all confirmed.</p></div>
+  </article>
+  <article class="finding ok" data-sev="ok">
+    <div class="find-head" onclick="toggle(this.parentElement)">
+      <span class="sev">Verified</span>
+      <div class="body">
+        <div class="title">Suggested Next Iteration is well-scoped and actionable</div>
+        <div class="loc">PRD Suggested Next Iteration</div>
+      </div>
+    </div>
+    <div class="find-detail"><p style="font-size:13px">The 5-item next iteration plan aligns with the verified gaps. Item 1 (URL alignment) is the highest-impact fix given it's a live inconsistency. Items 2-4 are genuine tech-debt reduction. Item 5 (feed variants) is correctly marked as optional.</p></div>
+  </article>
+  <article class="finding ok" data-sev="ok">
+    <div class="find-head" onclick="toggle(this.parentElement)">
+      <span class="sev">Verified</span>
+      <div class="body">
+        <div class="title">PRD's own self-assessment in "Known Gaps" is honest and complete (with the additions flagged above)</div>
+        <div class="loc">PRD Known Gaps and Follow-Up Opportunities</div>
+      </div>
+    </div>
+    <div class="find-detail"><p style="font-size:13px">All 5 known gaps are real. The PRD doesn't sugarcoat. The one gap in the PRD's own self-assessment is that it doesn't call out the sitemap try/catch fix as already-patterned (the feed.xml route already has it).</p></div>
+  </article>
+
+  <!-- ══════════════════════════════════════════ actions -->
+  <div class="actions">
+    <button class="btn primary" onclick="exportDecisions()">📋 Export decisions</button>
+    <button class="btn" onclick="copyForAgent()">📝 Copy for agent</button>
+    <span class="hint">↑ Copies your decisions as JSON. Paste back into the agent conversation.</span>
+  </div>
+
+</div>
+
+<script>
+  function toggle(el) { el.classList.toggle('open'); }
+  function expandAll() { document.querySelectorAll('.finding').forEach(f => f.classList.add('open')); }
+  function collapseAll() { document.querySelectorAll('.finding').forEach(f => f.classList.remove('open')); }
+  function filter(sev) {
+    document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+    document.querySelectorAll('.finding').forEach(f => {
+      if (sev === 'all') { f.classList.remove('hidden'); }
+      else { f.classList.toggle('hidden', f.dataset.sev !== sev); }
+    });
+  }
+  function exportDecisions() {
+    const decisions = {};
+    document.querySelectorAll('.finding').forEach(f => {
+      const id = f.id;
+      if (!id) return;
+      const checked = f.querySelector('input[type="radio"]:checked');
+      decisions[id] = checked ? checked.value : null;
+    });
+    const blob = new Blob([JSON.stringify({ reviewed_at: new Date().toISOString(), file: 'docs/SITEMAP_RSS_PRD.md', decisions }, null, 2)], {type:'application/json'});
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'review-decisions.json'; a.click();
+  }
+  function copyForAgent() {
+    const decisions = {};
+    document.querySelectorAll('.finding').forEach(f => {
+      const id = f.id;
+      if (!id) return;
+      const checked = f.querySelector('input[type="radio"]:checked');
+      decisions[id] = checked ? checked.value : null;
+    });
+    const text = '```json\n' + JSON.stringify({ reviewed_at: new Date().toISOString(), file: 'docs/SITEMAP_RSS_PRD.md', decisions }, null, 2) + '\n```';
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = event.target;
+      btn.textContent = '✓ Copied!';
+      setTimeout(() => { btn.textContent = '📝 Copy for agent'; }, 2000);
+    });
+  }
+</script>
+
+</body>
+</html>
