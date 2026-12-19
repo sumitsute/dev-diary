@@ -1,7 +1,7 @@
 # Portfolio Website - Sumit Sute
 
 
-[![Static Badge](https://img.shields.io/badge/🔗-Live-blue?style=flat-square&)](https://www.sumitsute.com/) [![Static Badge](https://img.shields.io/badge/</>-Repo-blue?style=flat-square)](https://github.com/sutesumit/sutesitev2)
+[![Static Badge](https://img.shields.io/badge/🔗-Live-blue?style=flat-square&)](https://www.sumitsute.com/) [![Static Badge](https://img.shields.io/badge/</>-Repo-blue?style=flat-square)](https://github.com/sutesumit/dev-diary)
 
 ## About the Repository
 

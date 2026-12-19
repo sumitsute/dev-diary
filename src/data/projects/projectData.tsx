@@ -12,7 +12,7 @@ export const projects: ProjectProps[] = [
         description: `A full-stack interactive digital art portfolio and publishing platform built for immersive storytelling experiences.`,
         about: `art.sumitsute.com is my digital art portfolio and publishing platform, built to hold lens-based work, long-form visual narratives, and interactive storytelling experiences in one evolving system. My journey began in documentary photography, working with media, governments, and NGOs, before I moved into photo editing at a leading Indian news organization. Over time, my practice has evolved, deeply rooted in photography and the feminist principle that "the personal is political.". Under the hood, the platform uses modular feature boundaries, typed API routes, Supabase-backed interaction flows, and reusable navigation patterns to support authenticated participation such as likes, comments, profile management, and story submissions as the body of work expands.`,
         livelink: 'https://www.art.sumitsute.com/',
-        githublink: 'https://github.com/sutesumit/jaybhim_affirma',
+        githublink: 'https://github.com/sutesumit/art.sumitsute.com',
         technologies: getTechDetails(['Next.js', 'React', 'Tailwind CSS', 'Framer Motion', 'Aceternity UI', 'Supabase', 'Radix UI']),
         features: [
             'Full-stack interactive publishing platform using Next.js, React, and Supabase, supporting multiple route-specific storytelling experiences instead of a single reusable gallery template',
@@ -45,7 +45,7 @@ export const projects: ProjectProps[] = [
         description: `A personal publishing and engineering platform for essays, notes, knowledge capture, and experiments in agentic software systems.`,
         about: `Dev Diary is the system behind sumitsute.com: a personal publishing and engineering platform where I write long-form essays, post short notes, maintain concept entries, and document ongoing software experiments. Behind the scenes, it includes private capture and publishing workflows through a Telegram bot and CLI tools, distribution through a Telegram channel and RSS, and supporting infrastructure like metadata, sitemap generation, analytics, and lightweight interaction systems. The codebase is shaped to stay legible, maintainable, and agent-friendly as the site evolves.`,
         livelink: 'https://sumitsute.com/',
-        githublink: 'https://github.com/sutesumit/sutesitev2',
+        githublink: 'https://github.com/sutesumit/dev-diary',
         technologies: getTechDetails([
             'Next.js',
             'React',
