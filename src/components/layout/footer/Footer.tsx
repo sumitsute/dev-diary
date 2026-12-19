@@ -31,7 +31,7 @@ const Footer = () => {
       <div className='container flex justify-between p-2 border-t-2 border-slate-300 dark:border-slate-700 backdrop-blur-3xl lowercase'>
         <div className="current-time flex flex-wrap items-center gap-3">
           <div className='flex gap-3'>
-            <Link className='social-tab' target='_blank' href='https://github.com/sutesumit'><FaGithub /></Link>
+            <Link className='social-tab' target='_blank' href='https://github.com/sumitsute'><FaGithub /></Link>
             <Link className='social-tab' target='_blank' href='https://www.linkedin.com/in/sumitsute/'><FaLinkedin /></Link>
             <Link className='social-tab' target='_blank' href='mailto:sumitsute@alumni.iitm.ac.in'><IoIosMail /></Link>
           </div>

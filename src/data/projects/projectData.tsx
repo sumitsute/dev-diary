@@ -12,7 +12,7 @@ export const projects: ProjectProps[] = [
         description: `A full-stack interactive digital art portfolio and publishing platform built for immersive storytelling experiences.`,
         about: `art.sumitsute.com is my digital art portfolio and publishing platform, built to hold lens-based work, long-form visual narratives, and interactive storytelling experiences in one evolving system. My journey began in documentary photography, working with media, governments, and NGOs, before I moved into photo editing at a leading Indian news organization. Over time, my practice has evolved, deeply rooted in photography and the feminist principle that "the personal is political.". Under the hood, the platform uses modular feature boundaries, typed API routes, Supabase-backed interaction flows, and reusable navigation patterns to support authenticated participation such as likes, comments, profile management, and story submissions as the body of work expands.`,
         livelink: 'https://www.art.sumitsute.com/',
-        githublink: 'https://github.com/sutesumit/art.sumitsute.com',
+        githublink: 'https://github.com/sumitsute/art.sumitsute.com',
         technologies: getTechDetails(['Next.js', 'React', 'Tailwind CSS', 'Framer Motion', 'Aceternity UI', 'Supabase', 'Radix UI']),
         features: [
             'Full-stack interactive publishing platform using Next.js, React, and Supabase, supporting multiple route-specific storytelling experiences instead of a single reusable gallery template',
@@ -28,7 +28,7 @@ export const projects: ProjectProps[] = [
         description: `An open-source workshop platform built to help communities, educators, and students facilitate Dramas of Discrimination sessions independently.`,
         about: `This open-source web platform is designed to support the independent facilitation of Dramas of Discrimination workshops, fostering dialogue, reflection, and action for more inclusive academic and professional spaces. Developed by the Ambedkar Reading Circle, it serves as a facilitator's guide, a resource repository for workshop materials, and a data portal for case studies and participant-generated charters of demands. Additionally, it contributes to a collective Manifesto of Inclusion, integrating insights rooted in constitutional values to drive systemic change.`,
         livelink: 'https://www.dod.sumitsute.com/',
-        githublink: 'https://github.com/sutesumit/dodpage',
+        githublink: 'https://github.com/sumitsute/dodpage',
         technologies: getTechDetails(['Next.js', 'Tailwind CSS', 'Framer Motion', 'Aceternity UI', 'Vercel']),
         features: [
             'Open-source Next.js platform enabling communities, educators, and students to independently facilitate Dramas of Discrimination workshops on caste equity and inclusion',
@@ -45,7 +45,7 @@ export const projects: ProjectProps[] = [
         description: `A personal publishing and engineering platform for essays, notes, knowledge capture, and experiments in agentic software systems.`,
         about: `Dev Diary is the system behind sumitsute.com: a personal publishing and engineering platform where I write long-form essays, post short notes, maintain concept entries, and document ongoing software experiments. Behind the scenes, it includes private capture and publishing workflows through a Telegram bot and CLI tools, distribution through a Telegram channel and RSS, and supporting infrastructure like metadata, sitemap generation, analytics, and lightweight interaction systems. The codebase is shaped to stay legible, maintainable, and agent-friendly as the site evolves.`,
         livelink: 'https://sumitsute.com/',
-        githublink: 'https://github.com/sutesumit/dev-diary',
+        githublink: 'https://github.com/sumitsute/dev-diary',
         technologies: getTechDetails([
             'Next.js',
             'React',

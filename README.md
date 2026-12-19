@@ -1,7 +1,7 @@
 # Portfolio Website - Sumit Sute
 
 
-[![Static Badge](https://img.shields.io/badge/🔗-Live-blue?style=flat-square&)](https://www.sumitsute.com/) [![Static Badge](https://img.shields.io/badge/</>-Repo-blue?style=flat-square)](https://github.com/sutesumit/dev-diary)
+[![Static Badge](https://img.shields.io/badge/🔗-Live-blue?style=flat-square&)](https://www.sumitsute.com/) [![Static Badge](https://img.shields.io/badge/</>-Repo-blue?style=flat-square)](https://github.com/sumitsute/dev-diary)
 
 ## About the Repository
 
@@ -29,7 +29,7 @@ Before finding my space in web development, I explored various fields—mechanic
 
 ## 📬 Contact
 - Portfolio: [sumitsute.com](https://sumitsute.com) | [art.sumitsute.com](https://art.sumitsute.com)
-- GitHub: [github.com/sutesumit](https://github.com/sutesumit)
+- GitHub: [github.com/sumitsute](https://github.com/sumitsute)
 - Email: mailto:sumitsute.alumni.iitm.ac.in
 ---
 **© 2025 Sumit Sute. All rights reserved.**
