@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 
-import { SITE_AUTHOR, SITE_DESCRIPTION, SITE_NAME, SITE_URL, staticPageMetadata } from '@/config/metadata';
+import { SITE_AUTHOR, SITE_AUTHOR_JOB_TITLE, SITE_AUTHOR_PROFILES, SITE_DESCRIPTION, SITE_NAME, SITE_URL, staticPageMetadata } from '@/config/metadata';
 import { buildCanonicalUrl } from '@/lib/metadata/builders';
 import type { BloqPost } from '@/lib/bloq';
 import type { ProjectProps } from '@/data/projects/types';
@@ -48,9 +48,9 @@ export function buildAboutSchema(): JsonLdValue {
       '@type': 'Person',
       name: SITE_AUTHOR,
       url: SITE_URL,
-      jobTitle: 'Software Engineer',
+      jobTitle: SITE_AUTHOR_JOB_TITLE,
       knowsAbout: ['Web Development', 'TypeScript', 'React', 'Next.js', 'System Design'],
-      sameAs: [],
+      sameAs: SITE_AUTHOR_PROFILES,
     },
   };
 }
@@ -251,8 +251,8 @@ export function buildPersonSchema(): JsonLdValue {
     '@type': 'Person',
     name: SITE_AUTHOR,
     url: SITE_URL,
-    sameAs: [],
-    jobTitle: 'Software Engineer',
+    sameAs: SITE_AUTHOR_PROFILES,
+    jobTitle: SITE_AUTHOR_JOB_TITLE,
     knowsAbout: ['Web Development', 'TypeScript', 'React', 'Next.js', 'System Design'],
   };
 }
