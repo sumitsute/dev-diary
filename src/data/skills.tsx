@@ -8,6 +8,7 @@ import {
 } from 'react-icons/si';
 import { RiClaudeLine, RiGeminiLine, RiVercelFill } from 'react-icons/ri';
 import { BiLogoPostgresql } from 'react-icons/bi';
+import TanStackIcon from '@/components/shared/TanStackIcon';
 import { FaGitAlt, FaGithub, FaAws } from 'react-icons/fa6';
 
 export const skillList = {
@@ -30,7 +31,7 @@ export const skillList = {
         { name: 'Redux', icon: <SiRedux /> },
         { name: 'MDX', icon: <SiMdx /> },
         { name: 'Phoenix LiveView', icon: <SiPhoenixframework /> },
-        { name: 'TanStack Router', icon: null },
+        { name: 'TanStack Router', icon: <TanStackIcon /> },
     ],
     "backend & cloud": [
         { name: 'Node.js', icon: <SiNodedotjs /> },

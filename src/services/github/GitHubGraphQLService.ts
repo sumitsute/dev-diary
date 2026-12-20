@@ -141,8 +141,6 @@ export class GitHubGraphQLService implements GitHubService {
       errors?: GitHubGraphQLError[];
     };
 
-    // A renamed or deleted account comes back as null next to a NOT_FOUND error.
-    // Keep the accounts that were found; any other error is a real failure.
     const hasFoundUser = Object.values(data ?? {}).some(Boolean);
     const onlyMissingUsers = errors?.every(({ type }) => type === "NOT_FOUND");
 

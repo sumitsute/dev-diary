@@ -18,11 +18,8 @@ export interface ProjectProps {
     description: string;
     about: string;
     livelink: string;
-    /** Omit when the source is private. */
     githublink?: string;
-    /** Set when the project belongs to someone else and I contribute to it. */
     isContributor?: boolean;
     technologies: TechDetails[];
-    /** Omit to leave the Features section off the project page. */
     features?: string[];
 }

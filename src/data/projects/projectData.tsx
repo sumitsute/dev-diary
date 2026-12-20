@@ -1,7 +1,6 @@
 import type { ProjectProps } from './types';
 import { getRoleDetails, getTechDetails } from './helpers';
 
-// TODO: Convert the art GIF screenshot (~4MB) to MP4/WebM video for ~90% size reduction
 export const projects: ProjectProps[] = [
     {
         slug: 'speak2',
