@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import LiveRepoLinks from "@/components/shared/LiveRepoLinks";
+import ProjectFeatures from "@/components/work/ProjectFeatures";
 import { skillList } from "@/data/skilllist";
 import { buildProjectSchema } from "@/lib/metadata/schema";
 import { projects } from "../projectData";
@@ -25,6 +26,12 @@ describe("projects", () => {
 
     expect(screen.getByRole("link", { name: "Live" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Repo" })).not.toBeInTheDocument();
+  });
+
+  it("leaves out the Features section when a project lists none", () => {
+    const { container } = render(<ProjectFeatures features={getProject("uli").features} />);
+
+    expect(container).toBeEmptyDOMElement();
   });
 
   it("describes a private project as an application I contribute to", () => {

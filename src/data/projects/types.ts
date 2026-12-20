@@ -23,5 +23,6 @@ export interface ProjectProps {
     /** Set when the project belongs to someone else and I contribute to it. */
     isContributor?: boolean;
     technologies: TechDetails[];
-    features: string[];
+    /** Omit to leave the Features section off the project page. */
+    features?: string[];
 }

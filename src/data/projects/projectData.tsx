@@ -8,43 +8,36 @@ export const projects: ProjectProps[] = [
         title: 'Speak2',
         screenshot: '/speak2-preview.webp',
         roles: getRoleDetails(['Full-stack Developer']),
-        description: `A senior living platform that gives residents more choice in their day, and gives staff the tools to deliver it.`,
-        about: `Speak2 brings dining, events, service requests and community news together for senior living residents, their families and staff. Residents can use it through the web, apps, Alexa or TV. As a full-stack developer at beneathAtree, I work across the product, from the screens staff use to plan their day to the messaging and voice services behind them.`,
+        description: `A senior living platform where residents choose their meals, activities and services through Alexa, an app or the TV, and staff have the tools to deliver them.`,
+        about: `With Speak2, people in senior living communities can order meals, join events, ask for housekeeping or maintenance, and keep up with family and neighbours. They can use it through Alexa, apps, the web or TV, so they can choose whatever they find easiest. Staff manage the same menus, events and requests in one place. As a full-stack developer at beneathAtree, I build features end to end, from the React screens staff work in to the serverless AWS backend, messaging and Alexa integration behind them.`,
         livelink: 'https://www.speak2family.com/',
         isContributor: true,
         technologies: getTechDetails(['React', 'TypeScript', 'Redux', 'Node.js', 'AWS Lambda', 'AWS SQS', 'MongoDB', 'Alexa for Hospitality (A4H)']),
         features: [
-            'Redesigned the request calendar so staff can see and pick up resident requests by month, by day or as a list',
-            'Moved group text announcements to a queued delivery system, so large sends are more reliable',
-            'Added attendance history to event boards, so staff can spot residents who have dropped out',
-            `Co-built a QR sign-up flow for shared tablets, for residents who don't use a phone or email`,
-            'Connected Alexa for Hospitality, so residents can make requests by voice from their rooms'
+            'Voice requests through Alexa for Hospitality, so residents can ask for what they need from their rooms, without a phone or an app',
+            'Group text announcements rebuilt on a queued delivery system that retries failed sends, so important messages reach residents reliably',
+            'A redesigned request calendar with role-based permissions, so staff can see the work ahead and take ownership of it',
+            `A QR sign-up flow for shared tablets, co-built for residents who don't use a phone or email`
         ]
     },
     {
         slug: 'uli',
         title: 'Uli',
         screenshot: '/uli-preview.webp',
-        roles: getRoleDetails(['Open-source Contributor']),
-        description: `An open-source project by Tattle Civic Technologies that helps people in India respond to online gender-based violence.`,
-        about: `Uli is built by Tattle Civic Technologies, which makes tools and datasets to help women and gender minorities respond to online gender-based violence in India. I contribute to its community platform, where people share what they know about abusive language online. My work turns Figma designs into Phoenix LiveView pages and makes contributing easier, including for people who navigate by keyboard.`,
+        roles: getRoleDetails(['Full-stack Developer']),
+        description: `An open-source project by Tattle Civic Technologies that builds tools and community-led data to detect online abuse in Indian languages and make the internet safer for women and gender minorities.`,
+        about: `Uli brings together a browser extension that filters abusive language, a community platform where people document that language and explain its context, and workshops on online safety for young people. As a full-stack developer, I work on the community platform in Elixir and Phoenix LiveView, taking features from requirements through data and backend logic to an accessible, tested interface. My focus is long term: adding new capabilities, improving what is already there, and keeping the platform dependable for the communities, educators and researchers who use it.`,
         livelink: 'https://uli.tattle.co.in',
         githublink: 'https://github.com/tattle-made/Uli',
         isContributor: true,
-        technologies: getTechDetails(['Elixir', 'Phoenix LiveView', 'Tailwind CSS', 'Figma']),
-        features: [
-            'Redesigned the contribution form from a Figma design, then refined its spacing and hover states (#1076, #1091)',
-            'Added sorting to the list of your own contributions (#1090)',
-            'Added search to the same list, so past contributions are easy to find (#1098)',
-            `Restored keyboard scrolling across Tattle's main website (tattle-made/website #350)`
-        ]
+        technologies: getTechDetails(['Elixir', 'Phoenix LiveView', 'Tailwind CSS', 'Figma'])
     },
     {
         slug: 'dramas-of-discrimination',
         title: 'Dramas of Discrimination',
         screenshot: '/dramas-of-discrimination-preview.webp',
         roles: getRoleDetails(['End-to-end','Developer', 'UI Designer', 'Writer']),
-        description: `An open-source home for a workshop where communities rehearse responses to caste-based discrimination and write their own manifestos of inclusion.`,
+        description: `An open-source website and manual for a community workshop, where people use theatre to practise stepping in against caste-based discrimination and write their own manifestos of inclusion.`,
         about: `Dramas of Discrimination is a participatory workshop by the Ambedkar Reading Circle, an anti-caste collective in Bengaluru. Through forum theatre, a community stages a scenario of caste-based discrimination, rehearses ways to step in, and writes its own manifesto of inclusion. The site introduces the workshop and shares its manual, so that any community can run it. The next step, in design and not built yet, is an app that lets groups run the whole workshop online.`,
         livelink: 'https://dod.arc-community.in/',
         githublink: 'https://github.com/ambedkar-reading-circle/dramas-of-discrimination',

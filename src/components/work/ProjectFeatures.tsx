@@ -4,10 +4,12 @@ import React from "react";
 import Accordion from "@/components/shared/Accordion";
 
 interface ProjectFeaturesProps {
-  features: string[];
+  features?: string[];
 }
 
 const ProjectFeatures: React.FC<ProjectFeaturesProps> = ({ features }) => {
+  if (!features?.length) return null;
+
   return (
     <Accordion title="Features">
       <ul className="list-none ml-4 space-y-1">
