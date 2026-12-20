@@ -4,7 +4,7 @@ import { IoGameControllerOutline } from 'react-icons/io5';
 
 interface LiveRepoLinksProps {
   livelink: string;
-    repolink: string;
+  repolink?: string;
 }
 
 const LiveRepoLinks: React.FC<LiveRepoLinksProps> = ({livelink, repolink}) => {
@@ -18,6 +18,7 @@ const LiveRepoLinks: React.FC<LiveRepoLinksProps> = ({livelink, repolink}) => {
                       <IoGameControllerOutline />
                       Live
                     </a>
+                    {repolink && (
                     <a 
                       className='tab flex items-center gap-1 shadow-[3px_3px_0px_0px_rgba(0,_0,_0,_0.1)] dark:shadow-[3px_3px_0px_0px_rgba(255,_255,_255,_0.1)]'
                       href={repolink} 
@@ -26,6 +27,7 @@ const LiveRepoLinks: React.FC<LiveRepoLinksProps> = ({livelink, repolink}) => {
                       <FaGithub />
                       Repo
                     </a>
+                    )}
         </div>
   )
 }

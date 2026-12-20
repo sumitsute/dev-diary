@@ -25,10 +25,10 @@ export const CurrentRolePanel = () => {
   return (
     <div className="space-y-3 leading-relaxed opacity-90">
       <p>
-        At <BioLink href="https://beneathatree.com/">beneathAtree</BioLink>, I build end-to-end features for <BioLink href="https://www.speak2family.com/">Speak2</BioLink>, a senior-living hospitality system, from React interfaces to a serverless AWS backend and Alexa for Hospitality, to help caregivers respond to residents sooner.
+        At <BioLink href="https://beneathatree.com/">beneathAtree</BioLink>, I build end-to-end features for <BioLink href="https://www.speak2family.com/">Speak2</BioLink>, a senior living platform where residents choose their meals, activities and services through Alexa, an app or the TV. My work runs from the React screens staff use to the serverless AWS backend, messaging and Alexa integration behind them.
       </p>
       <p>
-        I also contribute to <BioLink href="https://uli.tattle.co.in">Uli</BioLink> by <BioLink href="https://tattle.co.in">Tattle Civic Technologies</BioLink>, which builds tools and datasets to help women and gender minorities respond to online gender-based violence in India.
+        I&apos;m also a full-stack developer on <BioLink href="https://uli.tattle.co.in">Uli</BioLink>, an open-source project by <BioLink href="https://tattle.co.in">Tattle Civic Technologies</BioLink> that builds tools and community-led data to detect online abuse in Indian languages and make the internet safer for women and gender minorities.
       </p>
       <p>
         With the <BioLink href="https://github.com/ambedkar-reading-circle">Ambedkar Reading Circle</BioLink>, I&apos;m building <BioLink href="https://dod.arc-community.in">Dramas of Discrimination</BioLink>, an open-source platform whose <BioLink href="https://dod.arc-community.in/approach">approach</BioLink> invites communities to rehearse responses to caste-based discrimination through forum theatre, then write their own manifestos of inclusion.

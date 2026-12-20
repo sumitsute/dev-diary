@@ -18,7 +18,8 @@ export interface ProjectProps {
     description: string;
     about: string;
     livelink: string;
-    githublink: string;
+    githublink?: string;
+    isContributor?: boolean;
     technologies: TechDetails[];
-    features: string[];
+    features?: string[];
 }

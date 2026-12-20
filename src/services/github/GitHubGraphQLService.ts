@@ -17,6 +17,12 @@ interface GitHubUser {
   };
 }
 
+interface GitHubGraphQLError {
+  type?: string;
+  message: string;
+  path?: (string | number)[];
+}
+
 /**
  * Generates a dynamic GraphQL query based on the number of profiles
  */
@@ -130,18 +136,26 @@ export class GitHubGraphQLService implements GitHubService {
       );
     }
 
-    const { data, errors } = await response.json();
+    const { data, errors } = (await response.json()) as {
+      data?: Record<string, GitHubUser | null> | null;
+      errors?: GitHubGraphQLError[];
+    };
 
-    if (errors) {
-      throw new Error(`GraphQL error: ${JSON.stringify(errors)}`);
+    const hasFoundUser = Object.values(data ?? {}).some(Boolean);
+    const onlyMissingUsers = errors?.every(({ type }) => type === "NOT_FOUND");
+
+    if (errors?.length) {
+      if (!hasFoundUser || !onlyMissingUsers) {
+        throw new Error(`GraphQL error: ${JSON.stringify(errors)}`);
+      }
+
+      console.warn("Skipping GitHub accounts that were not found:", errors);
     }
 
     // Merge contribution data from all users
     const mergedData: ContributionData = {};
-    const castedData = data as Record<string, GitHubUser>;
 
-    Object.keys(castedData).forEach((key) => {
-      const user = castedData[key];
+    Object.values(data ?? {}).forEach((user) => {
       if (!user?.contributionsCollection) return;
 
       user.contributionsCollection.contributionCalendar.weeks.forEach(

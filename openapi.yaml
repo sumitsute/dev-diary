@@ -936,12 +936,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                  details:
-                    type: string
+                $ref: '#/components/schemas/Error'
 
   /api/bloq/views/{slug}:
     parameters:

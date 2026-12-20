@@ -49,6 +49,9 @@ const BOOT_STEPS = [
   { label: "done", duration: 160 },
 ];
 
+const ACTIVITY_ERROR_MESSAGE =
+  "GitHub activity is unavailable right now. Please try again later.";
+
 async function fetchMonthActivity(
   year: number,
   month: number,
@@ -59,17 +62,12 @@ async function fetchMonthActivity(
   });
 
   const res = await fetch(`/api/github-activity?${params.toString()}`);
-  const payload = await res.json();
 
   if (!res.ok) {
-    throw new Error(
-      typeof payload?.details === "string"
-        ? payload.details
-        : payload?.error || "Failed to fetch GitHub activity",
-    );
+    throw new Error(`GitHub activity request failed: ${res.status}`);
   }
 
-  return payload as ContributionMonthResponse;
+  return (await res.json()) as ContributionMonthResponse;
 }
 
 export const ContributionHeatmap = ({
@@ -128,10 +126,8 @@ export const ContributionHeatmap = ({
         setMonthsByKey({ [githubMonth.monthKey]: githubMonth.data });
         setData(githubMonth.data);
         setDoneSteps((prev) => [...prev, 1]);
-      } catch (bootError: unknown) {
-        const message =
-          bootError instanceof Error ? bootError.message : "Unknown error";
-        setError(message);
+      } catch {
+        setError(ACTIVITY_ERROR_MESSAGE);
         return;
       }
 
@@ -192,14 +188,12 @@ export const ContributionHeatmap = ({
           [monthPayload.monthKey]: monthPayload.data,
         }));
         setData(monthPayload.data);
-      } catch (monthError: unknown) {
+      } catch {
         if (isCancelled) {
           return;
         }
 
-        const message =
-          monthError instanceof Error ? monthError.message : "Unknown error";
-        setError(message);
+        setError(ACTIVITY_ERROR_MESSAGE);
       } finally {
         if (!isCancelled) {
           setIsMonthLoading(false);
@@ -350,7 +344,7 @@ export const ContributionHeatmap = ({
               <div className="mt-4 p-3 border border-red-500/30 bg-red-500/5 text-red-500/80">
                 <div className="flex items-start gap-2">
                   <span className="font-bold shrink-0">[ERROR]:</span>
-                  <span className="break-all">{error}</span>
+                  <span>{error}</span>
                 </div>
                 <button
                   onClick={() => window.location.reload()}
