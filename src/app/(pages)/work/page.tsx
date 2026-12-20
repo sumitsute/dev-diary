@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { ContributionHeatmap } from '@/games/contribution-heatmap';
+import ProjectIndexList from '@/components/work/ProjectIndexList';
 import { projects } from '@/data/projectlist';
 import { skillList } from '@/data/skilllist';
 import { buildStaticMetadata } from '@/lib/metadata/builders';
@@ -30,8 +31,9 @@ export default function Home() {
           <p className="font-bold">Works</p>
         </div>
         <div className="projects flex flex-col gap-2">
-          {projects.map((project, index) => (
-            <WorkProjectCard key={index} project={project} />
+          <ProjectIndexList projects={projects} />
+          {projects.map((project) => (
+            <WorkProjectCard key={project.slug} project={project} />
           ))}
         </div>
       </section>

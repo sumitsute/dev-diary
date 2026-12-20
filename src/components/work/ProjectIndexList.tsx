@@ -8,13 +8,14 @@ import type { ProjectProps } from "@/data/projectlist";
 import { cn } from "@/lib/utils";
 
 interface ProjectIndexListProps {
-  currentSlug: string;
   projects: ProjectProps[];
+  /** Slug of the project being viewed. Omit on the /work index. */
+  currentSlug?: string;
 }
 
 const ProjectIndexList: React.FC<ProjectIndexListProps> = ({
-  currentSlug,
   projects,
+  currentSlug,
 }) => {
   return (
     <m.div
@@ -25,29 +26,43 @@ const ProjectIndexList: React.FC<ProjectIndexListProps> = ({
     >
       <CardBackground />
       <div className="flex items-center justify-center border-b border-dashed border-slate-300 dark:border-slate-700 pb-4 mb-4">
-        <Link href="/work" className="nav-tab py-1 px-3 text-sm">
-          work
-        </Link>
+        {currentSlug ? (
+          <Link href="/work" className="nav-tab py-1 px-3 text-sm">
+            works
+          </Link>
+        ) : (
+          <span className="py-1 px-3 text-sm">quick links</span>
+        )}
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-3 w-full max-w-2xl mx-auto px-4">
-        {projects.map((p, index) => (
-          <div
-            key={index}
-            className={cn(
-              "project-item transition-all",
-              p.slug === currentSlug
-                ? "text-blue-900/40 dark:text-blue-400/40 cursor-default pointer-events-none"
-                : "text-blue-900 dark:text-blue-400 hover:opacity-100 hover:translate-x-1"
-            )}
-          >
-            <Link
-              href={`/work/${p.slug}`}
-              className="flex items-center gap-2"
+        {projects.map((p) => {
+          const isCurrent = p.slug === currentSlug;
+
+          return (
+            <div
+              key={p.slug}
+              className={cn(
+                "project-item transition-all",
+                isCurrent
+                  ? "text-blue-900/40 dark:text-blue-400/40 cursor-default pointer-events-none"
+                  : "text-blue-900 dark:text-blue-400 hover:opacity-100 hover:translate-x-1"
+              )}
             >
-              <span>{p.title}</span>
-            </Link>
-          </div>
-        ))}
+              {isCurrent ? (
+                <span aria-current="page" className="flex items-center gap-2">
+                  {p.title}
+                </span>
+              ) : (
+                <Link
+                  href={`/work/${p.slug}`}
+                  className="flex items-center gap-2"
+                >
+                  <span>{p.title}</span>
+                </Link>
+              )}
+            </div>
+          );
+        })}
       </div>
     </m.div>
   );
