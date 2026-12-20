@@ -37,9 +37,9 @@ export async function GET(request: Request) {
     const data = await defaultGitHubService.getContributionsForMonth(GITHUB_PROFILES, monthRequest);
     return NextResponse.json(data);
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Unknown error';
+    console.error('Failed to fetch GitHub activity:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch GitHub activity', details: message },
+      { error: 'GitHub activity is unavailable right now.' },
       { status: 500 }
     );
   }

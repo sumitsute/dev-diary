@@ -1,5 +1,6 @@
 import { skillList } from "../skilllist";
 import { BiTerminal } from 'react-icons/bi';
+import { FaCodeBranch, FaLayerGroup } from 'react-icons/fa6';
 import { GiSwissArmyKnife } from 'react-icons/gi';
 import { LiaBezierCurveSolid } from 'react-icons/lia';
 import { LuTextCursorInput } from 'react-icons/lu';
@@ -15,6 +16,8 @@ const roles = [
     { name: 'Product Engineer', icon: <MdOutlineInventory2 /> },
     { name: 'System Designer', icon: <TbTopologyComplex /> },
     { name: 'Publisher', icon: <LuTextCursorInput /> },
+    { name: 'Full-stack Developer', icon: <FaLayerGroup /> },
+    { name: 'Open-source Contributor', icon: <FaCodeBranch /> },
 ];
 
 export function getRoleDetails(roleNames: string[]): RoleDetails[] {

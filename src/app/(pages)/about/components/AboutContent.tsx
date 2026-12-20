@@ -171,7 +171,7 @@ export function AboutContent() {
           , designing{" "}
           <Link
             className="text-blue-900 dark:text-blue-400"
-            href="https://www.dod.sumitsute.com/"
+            href="https://dod.arc-community.in/"
             target="_blank"
             rel="noopener noreferrer"
           >

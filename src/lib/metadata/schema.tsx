@@ -165,17 +165,20 @@ export function buildBloqPostSchema(post: BloqPost): JsonLdValue {
 }
 
 export function buildProjectSchema(project: ProjectProps): JsonLdValue {
+  const person = {
+    '@type': 'Person',
+    name: SITE_AUTHOR,
+    url: SITE_URL,
+  };
+
   return {
     '@context': 'https://schema.org',
-    '@type': 'SoftwareSourceCode',
+    '@type': project.githublink ? 'SoftwareSourceCode' : 'WebApplication',
     name: project.title,
     description: project.description,
     url: buildCanonicalUrl(`/work/${project.slug}`),
-    author: {
-      '@type': 'Person',
-      name: SITE_AUTHOR,
-      url: SITE_URL,
-    },
+    ...(project.githublink && { codeRepository: project.githublink }),
+    ...(project.isContributor ? { contributor: person } : { author: person }),
   };
 }
 

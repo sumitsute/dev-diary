@@ -3,7 +3,8 @@ import {
     SiFigma, SiJavascript, SiHtml5, SiTypescript, SiPython, SiReact, 
     SiNextdotjs, SiNodedotjs, SiExpress, SiTailwindcss, SiFramer, 
     SiMongodb, SiRedux, SiShadcnui, SiRadixui, 
-    SiSupabase, SiAwslambda, SiServerless, SiAmazonalexa, SiVitest, SiMdx, SiOpenai
+    SiSupabase, SiAwslambda, SiServerless, SiAmazonalexa, SiVitest, SiMdx, SiOpenai,
+    SiElixir, SiPhoenixframework, SiVite, SiCloudflare, SiAmazonsqs, SiGithubactions, SiOpenapiinitiative
 } from 'react-icons/si';
 import { RiClaudeLine, RiGeminiLine, RiVercelFill } from 'react-icons/ri';
 import { BiLogoPostgresql } from 'react-icons/bi';
@@ -14,6 +15,7 @@ export const skillList = {
         { name: 'JavaScript', icon: <SiJavascript /> },
         { name: 'TypeScript', icon: <SiTypescript /> },
         { name: 'Python', icon: <SiPython /> },
+        { name: 'Elixir', icon: <SiElixir /> },
         { name: 'HTML', icon: <SiHtml5 /> },
         { name: 'CSS', icon: <FaCss3 /> },
     ],
@@ -27,6 +29,8 @@ export const skillList = {
         { name: 'Framer Motion', icon: <SiFramer /> },
         { name: 'Redux', icon: <SiRedux /> },
         { name: 'MDX', icon: <SiMdx /> },
+        { name: 'Phoenix LiveView', icon: <SiPhoenixframework /> },
+        { name: 'TanStack Router', icon: null },
     ],
     "backend & cloud": [
         { name: 'Node.js', icon: <SiNodedotjs /> },
@@ -36,15 +40,20 @@ export const skillList = {
         { name: 'MongoDB', icon: <SiMongodb /> },
         { name: 'Grammy', icon: null },
         { name: 'AWS Lambda', icon: <SiAwslambda /> },
+        { name: 'AWS SQS', icon: <SiAmazonsqs /> },
         { name: 'Serverless', icon: <SiServerless /> },
         { name: 'Alexa for Hospitality (A4H)', icon: <SiAmazonalexa /> },
         { name: 'AWS', icon: <FaAws /> },
         { name: 'GitHub', icon: <FaGithub /> },
         { name: 'Vercel', icon: <RiVercelFill /> },
+        { name: 'Cloudflare', icon: <SiCloudflare /> },
     ],
     "tooling & design": [
         { name: 'Git', icon: <FaGitAlt /> },
         { name: 'Figma', icon: <SiFigma /> },
+        { name: 'Vite', icon: <SiVite /> },
+        { name: 'GitHub Actions', icon: <SiGithubactions /> },
+        { name: 'OpenAPI', icon: <SiOpenapiinitiative /> },
         { name: 'Vitest', icon: <SiVitest /> },
         { name: 'Playwright', icon: null },
         { name: 'Cursor', icon: null },
