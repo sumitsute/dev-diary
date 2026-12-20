@@ -12,26 +12,24 @@ export const BioSection = () => {
     <>
       <div className="group">
         <InlineReveal
-          trigger={
-            <span>
-              Before I ever wrote a line of <code>JavaScript:</code>
-            </span>
-          }
-          expandedIcon={<BookOpen />}
-          collapsedIcon={<Book />}
+          trigger={<span>Today, as a product engineer:</span>}
+          expandedIcon={<GitBranchPlus />}
+          collapsedIcon={<GitMerge />}
         >
-          <CreativeBackgroundPanel />
+          <CurrentRolePanel />
         </InlineReveal>
       </div>
       <br />
       <InlineReveal
         trigger={
-          <span>Today, as a fullstack developer at beneathAtree:</span>
+          <span>
+            Before I ever wrote a line of <code>JavaScript:</code>
+          </span>
         }
-        expandedIcon={<GitBranchPlus />}
-        collapsedIcon={<GitMerge />}
+        expandedIcon={<BookOpen />}
+        collapsedIcon={<Book />}
       >
-        <CurrentRolePanel />
+        <CreativeBackgroundPanel />
       </InlineReveal>
       <br />
     </>

@@ -1,6 +1,11 @@
 export const SITE_URL = 'https://sumitsute.com';
 export const SITE_NAME = 'Sumit Sute\'s Personal Dev Page';
 export const SITE_AUTHOR = 'Sumit Sute';
+export const SITE_AUTHOR_JOB_TITLE = 'Product Engineer';
+export const SITE_AUTHOR_PROFILES = [
+  'https://github.com/sumitsute',
+  'https://www.linkedin.com/in/sumitsute/',
+];
 export const SITE_DESCRIPTION = "Sumit Sute's personal dev page - exploring agentic engineering, autonomous systems, and AI-driven development, grounded in simplicity, clear boundaries, and long-term maintainability.";
 export const SITE_OG_DESCRIPTION = 'Projects and writing on agentic engineering, web development, software craftsmanship, and building systems that evolve | from Sumit Sute.';
 export const DEFAULT_OG_IMAGE = '/sumit-sute-homepage.jpg';
@@ -24,7 +29,7 @@ export const staticPageMetadata = {
     path: '/',
     title: 'sumit sute',
     description: "A personal dev page - projects and writing grounded in engineering approach",
-    ogTitle: 'Sumit Sute | Software Engineer',
+    ogTitle: 'Sumit Sute | Product Engineer',
     ogDescription: 'Personal dev page featuring projects and writing',
     ogType: 'website' as const,
     schemaKind: 'WebPage' as const,
