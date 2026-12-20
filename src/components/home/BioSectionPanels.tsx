@@ -9,7 +9,7 @@ export const CreativeBackgroundPanel = () => {
   return (
     <div className="space-y-3 leading-relaxed opacity-90">
       <p>
-        I told stories through visuals, writing, and design experiments. From shaping the visual voice for the headlines at <BioLink href="https://epaper.hindustantimes.com/mumbai?eddate=22/06/2022&pageid=429623">Hindustan Times</BioLink> to documenting atrocity and resilience on the ground for <BioLink href="https://thewire.in/rights/in-photos-documenting-atrocities-against-dalits-in-gujarat">The Wire</BioLink>, I learned how narratives move through people.
+        I told stories through visuals, writing, and design experiments. From shaping the visual voice for the headlines at <BioLink href="https://www.hindustantimes.com/cities/mumbai-news/eknath-shinde-from-a-seat-at-head-table-to-chief-of-rebellion-101655834989218.html">Hindustan Times</BioLink> to documenting atrocity and resilience on the ground for <BioLink href="https://thewire.in/rights/in-photos-documenting-atrocities-against-dalits-in-gujarat">The Wire</BioLink>, I learned how narratives move through people.
       </p>
       <p>
         Rooted in the political and personal, my visual practice was validated by admits and scholarships at <BioLink href="https://calarts.edu/academics/programs-and-degrees/mfa-photography-and-media">CalArts, Los Angeles</BioLink>, and the <BioLink href="https://www.icp.org/sites/default/files/20ICP_MFA_Catalog-low.pdf">ICP, New York</BioLink>. Through fellowships, exhibitions and features, my visual practice traced how art meets resistance.
