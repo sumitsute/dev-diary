@@ -4,14 +4,14 @@ import { projects } from "@/data/projectlist";
 
 export const ProjectList = () => {
   // Add the slugs of projects you want to display manually
-  const featuredSlugs = ["speak2", "uli", "dramas-of-discrimination"];
-  const featuredProjects = projects.filter((project) =>
-    featuredSlugs.includes(project.slug)
+  const featuredSlugs = ["art", "dramas-of-discrimination"];
+  const featuredProjects = featuredSlugs.flatMap(
+    (slug) => projects.find((project) => project.slug === slug) ?? []
   );
 
   return (
     <>
-      <p>What I&apos;m working on:</p>
+      <p>Some of my ongoing side projects:</p>
       <ul className="project-list text-blue-900 dark:text-blue-400">
         {featuredProjects.map((project) => (
           <li key={project.slug} className="project-item">
