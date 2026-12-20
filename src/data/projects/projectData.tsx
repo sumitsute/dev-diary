@@ -51,7 +51,7 @@ export const projects: ProjectProps[] = [
     {
         slug: 'dev-diary',
         title: 'Dev Diary',
-        screenshot: '/sumit-sute-homepage.jpg',
+        screenshot: '/dev-diary-preview.webp',
         roles: getRoleDetails(['Product Engineer', 'System Designer', 'Writer', 'Publisher']),
         description: `A personal publishing platform for essays, short notes, live sessions and experiments in agentic software.`,
         about: `Dev Diary is the system behind sumitsute.com. I use it to write long essays, post short notes, keep a dictionary of concepts and document software experiments. I can publish from my phone through a Telegram bot or from the terminal through a CLI, and new posts go out through a Telegram channel and RSS. The codebase is kept easy to read and change, for me and for coding agents.`,
@@ -82,7 +82,7 @@ export const projects: ProjectProps[] = [
     {
         slug: 'art',
         title: 'art.sumitsute.com',
-        screenshot: '/project1screenshot.gif',
+        screenshot: '/art-preview.webp',
         roles: getRoleDetails(['End-to-end','Developer', 'UI Designer', 'Writer']),
         description: `An interactive art portfolio where each body of work gets its own way of being seen.`,
         about: `art.sumitsute.com holds my lens-based work and visual narratives. I began in documentary photography, working with media, governments and NGOs, and later became a photo editor at a leading Indian news organization. My practice is rooted in photography and the feminist principle that "the personal is political." Each project on the site has an interface made for it, and visitors can sign in to like, comment and share stories of their own.`,
