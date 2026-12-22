@@ -31,7 +31,7 @@ export const CurrentRolePanel = () => {
         I occasionally contribute on weekends to <BioLink href="https://uli.tattle.co.in">Uli</BioLink>, an open-source project by <BioLink href="https://tattle.co.in">Tattle Civic Technologies</BioLink> that builds tools and community-led data to detect online abuse in Indian languages and make the internet safer for women and gender minorities.
       </p>
       <p>
-        On weekends, I also occasionally contribute to <BioLink href="https://dod.arc-community.in">Dramas of Discrimination</BioLink>, an open-source platform by the <BioLink href="https://github.com/ambedkar-reading-circle">Ambedkar Reading Circle</BioLink> whose <BioLink href="https://dod.arc-community.in/approach">approach</BioLink> invites communities to rehearse responses to caste-based discrimination through forum theatre, then write their own manifestos of inclusion.
+        I&apos;m also part of the <BioLink href="https://github.com/ambedkar-reading-circle">Ambedkar Reading Circle</BioLink>, an anti-caste collective in Bengaluru. Among other things, I help build <BioLink href="https://dod.arc-community.in">Dramas of Discrimination</BioLink>, an open-source platform whose <BioLink href="https://dod.arc-community.in/approach">approach</BioLink> invites communities to rehearse responses to caste-based discrimination through forum theatre, then write their own manifestos of inclusion.
       </p>
     </div>
   );
