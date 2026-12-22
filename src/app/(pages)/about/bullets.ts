@@ -7,7 +7,7 @@ interface Bullet {
 
     const bullets: Bullet[] = [
     {
-        body: "Began contributing to Uli, by Tattle Civic Technologies, which builds tools and datasets to help women and gender minorities respond to online gender-based violence in India. Uli means chisel in Tamil: the aim is to hand power back to those most affected, and build safer online spaces together.",
+        body: "Began occasionally contributing on weekends to Uli, by Tattle Civic Technologies, which builds tools and datasets to help women and gender minorities respond to online gender-based violence in India. Uli means chisel in Tamil: the aim is to hand power back to those most affected, and build safer online spaces together.",
         icons: ["🧩", "🛡️", "💬"],
         time: "2026",
     },

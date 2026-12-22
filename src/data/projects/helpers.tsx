@@ -17,6 +17,7 @@ const roles = [
     { name: 'System Designer', icon: <TbTopologyComplex /> },
     { name: 'Publisher', icon: <LuTextCursorInput /> },
     { name: 'Full-stack Developer', icon: <FaLayerGroup /> },
+    { name: 'Contributor', icon: <BiTerminal /> },
 ];
 
 export function getRoleDetails(roleNames: string[]): RoleDetails[] {
