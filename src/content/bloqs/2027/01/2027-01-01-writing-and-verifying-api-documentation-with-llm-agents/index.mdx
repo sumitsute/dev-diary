@@ -1,0 +1,607 @@
+---
+title: "Reliability of large-scale API docs using LLMs"
+publishedAt: "2027-01-01"
+summary: "It's easy to get API docs from an LLM agent and hard to know if they're true, especially across hundreds of endpoints. A deterministic script sends thousands of real requests to the API and compares the answers with the docs. How I built it, the tools that didn't work, the mistakes it caught, and what it still misses."
+slug: "writing-and-verifying-api-documentation-with-llm-agents"
+tags:
+  - ai
+  - architecture
+  - backend
+  - devops
+authors:
+  - Sumit Sute
+category: "Engineering"
+draft: false
+featured: true
+---
+
+> "I asked for documentation and got OpenAPI specs for 550 endpoints. Then I had to verify them."
+
+The API has about 550 endpoints, and an LLM agent has now documented all of them. Another 120 or so are waiting in a second repo. Each one gets an [OpenAPI spec](https://www.openapis.org/what-is-openapi): a file that says what the endpoint accepts, what it returns and how it fails. An endpoint needs about 10 tests on average, and the largest needs 55. Together that's more than 5,000 tests, and with the setup and cleanup they need, a full run would send over 7,000 requests.
+
+Several teams build on this API, across web and mobile applications, and in some cases outside vendors do too. Without one shared reference, every question about an endpoint goes to a person, and every change has to be explained to each team again. A standard reference takes that work away, but only as long as developers trust the documentation. When a developer catches a wrong field, they start to wonder about the other fields. Two or three wrong fields and they're back to asking colleagues, while we keep maintaining OpenAPI specs nobody reads.
+
+So the OpenAPI specs had to be as close to flawless as we could get them. Checking one by hand means opening the handler, following every function it calls and comparing what you find with every field in the OpenAPI spec. With `curl`, it means writing thousands of requests and comparing the responses by eye. Neither is humanly possible for 550 endpoints. Asking a model to check them gives you another opinion, and it can change between runs. I needed a tool that sends a request and compares the response with what the OpenAPI spec promises, with no opinion involved. It had to be [deterministic](/bloq/what-gets-lost-when-you-stop-reaching): the same response should pass or fail the same way every time.
+
+So I built one. Here's how it works, what it caught, and why the checks got harder as I went.
+
+---
+
+## Off the shelf: existing tools publish OpenAPI docs but never check that they are true
+
+The first thing I reached for was OpenAPI. Generating reference pages from a description is an old idea. Javadoc did it for Java code with the comments developers had already written, and OpenAPI does it for HTTP APIs with one file that people and programs can both read. It started as Swagger, which [Tony Tam](https://github.com/fehguy) built at Wordnik [for the company's own API documentation](https://dev.to/mikeralphson/a-brief-history-of-the-openapi-specification-3g27) and published in 2011. In 2015 it moved to [a group under the Linux Foundation](https://www.linuxfoundation.org/press/press-release/new-collaborative-project-to-extend-swagger-specification-for-building-connected-applications-and-services), and it's now the standard most API tools expect.
+
+That makes publishing the easy half. [Swagger UI](https://swagger.io/tools/swagger-ui/), [Redocly](https://redocly.com/docs/cli/commands/build-docs), [Scalar](https://github.com/scalar/scalar) and [Bruno](https://docs.usebruno.com/bru-cli/overview) can all turn an OpenAPI file into a readable site. There are many ways to combine them, and this is the one we settled on:
+
+```text
+╭─ OpenAPI specs ──────────────╮
+│ one small file per endpoint  │
+╰──────────────────────────────╯
+      │
+      │  Redocly bundles them
+      v
+╭─ one OpenAPI file ───────────╮
+│ the whole API                │
+╰──────────────────────────────╯
+      │
+      │  Bruno imports the file
+      v
+╭─ Bruno collection ───────────╮
+│ one request per endpoint     │
+╰──────────────────────────────╯
+      │
+      │  Bruno generates the docs
+      v
+╭─ one HTML page ──────────────╮
+│ the docs developers open     │
+╰──────────────────────────────╯
+```
+
+*Publishing the docs: one push runs the whole chain.*
+
+The agent writes one small OpenAPI spec per endpoint, which keeps the diffs readable. [Adam Altman](https://github.com/adamaltman) of Redocly recommended splitting the file up like this [on JavaScript Jabber in 2020](https://topenddevs.com/podcasts/javascript-jabber/jsj-420-openapi-redoc-and-api-documentation-with-adam-altman), because you end up editing "a 10 or 20 line file instead of a 10,000 line file". Redocly bundles them, [oasdiff](https://www.oasdiff.com/) (think `git diff`, but for the API the file describes) notes what changed, and Bruno builds the HTML page. A push that touches those files runs the whole chain and publishes the result.
+
+```text
+╭─ the OpenAPI specs ──────────────────────────────╮
+│ openapi.yaml            lists every endpoint     │
+│ paths/rooms-get.yaml    one per endpoint         │
+│ components/             shared errors, security  │
+╰──────────────────────────────────────────────────╯
+
+╭─ the tests ──────────────────────────────────────╮
+│ cases/get-room.yaml     tests for one endpoint   │
+│ results/get-room.json   its last run             │
+│ coverage.md             generated report         │
+╰──────────────────────────────────────────────────╯
+
+╭─ the tools ──────────────────────────────────────╮
+│ tools/                  runner, proxy, scripts   │
+╰──────────────────────────────────────────────────╯
+```
+
+*What’s in the folder: the OpenAPI specs, the tests and the tools live next to each other in api-docs/.*
+
+You can also generate the OpenAPI file from the code, if the code has [OpenAPI annotations](https://github.com/Surnet/swagger-jsdoc), which are comments above each handler that a tool collects into an OpenAPI spec. Ours has none, so the agent reads the handler and writes the description.
+
+None of these steps compares an OpenAPI spec with the API, so a wrong OpenAPI spec publishes as easily as a right one.
+
+### Close to home: my own website's OpenAPI file lists four endpoints that no longer exist
+
+I have an example of where that leads, and it's the site you're reading. [Dev Diary](https://github.com/sumitsute/dev-diary) has its own [OpenAPI file](https://github.com/sumitsute/dev-diary/blob/4651971/openapi.yaml), which I added in March 2026. A few days later [I replaced](https://github.com/sumitsute/dev-diary/commit/2a98122) four [view-counter](/bloq/building-view-counter-nextjs-supabase) endpoints with a new one and left the file alone. Nine months on, 4 of its 14 paths return 404 and the new endpoint isn't listed.
+
+I ran Redocly on it to see what would happen. The linter had complaints about formatting and security definitions, and none about the four dead endpoints. The page generator built a tidy page with all four on it. In fairness, the readers of a personal developer site are mostly the developer and, on a good day, the developer's mother, and neither is there for the API docs. On an API that people do use, anybody who tried one of those four would be right to distrust the other ten.
+
+That file was accurate when I wrote it. It went stale within days, with one maintainer and about a dozen routes. Kitchens have a saying for this, clean as you cook. In my past life as a documentary photographer, I developed my raw photos on the night of the shoot, however late it was and however early the next one started. That saved me from days of working through a huge backlog, and it gave me feedback while I was still shooting. Documentation needs the same habit. When an endpoint changes, its OpenAPI spec has to change with it, in the same piece of work. At work that's now a rule and a checkbox on every pull request. A checkbox is easy to tick, though, which is one more reason to want a test. Altman suggests one in [the same episode](https://topenddevs.com/podcasts/javascript-jabber/jsj-420-openapi-redoc-and-api-documentation-with-adam-altman): compare the API's responses with the definition, and when they diverge, "you can fail your test suite, and then you'll remember faster that you need to update your definitions".
+
+---
+
+## Dead ends: sending requests from the docs page or a desktop app didn't work
+
+The page Bruno generates has a button for sending requests, so I tried that first. It would have put the documentation and the real response side by side with nothing to build.
+
+<Image src="/bloq/writing-and-verifying-api-documentation-with-llm-agents/request-form.jpg" alt="A page Bruno generated, open on its request form. The sidebar lists create, get and list under rooms. The form shows GET /rooms/get with a roomId parameter set to room-101, and a Send button." height="auto" className="aspect-[1600/410]" />
+
+The browser reported a CORS error:
+
+<div className="my-4 overflow-x-auto" tabIndex="0" role="group" aria-label="Browser console, scrolls sideways on small screens">
+  <img src="/bloq/writing-and-verifying-api-documentation-with-llm-agents/blocked-console.jpg" alt="The browser console with two errors, addresses covered. The first says access to fetch has been blocked by CORS policy because no Access-Control-Allow-Origin header is present on the requested resource. The second says the GET failed with 403 (Forbidden)." width="1600" height="158" loading="lazy" className="h-auto w-full min-w-[1000px] rounded-sm border border-gray-200 dark:border-gray-700" />
+</div>
+
+CORS makes sense once you know the rule it relaxes. Browsers follow the [same-origin policy](https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Same-origin_policy): a script on one site can usually send a request to another site, but it can't read the answer. The rule protects whoever is using the browser. A browser can attach your cookies to the requests it sends, so without the rule, any site you opened could ask your email provider for your inbox, as you, and read what came back.
+
+An origin is the scheme, the host and the port together, so `https://docs.example.com` and `https://api.example.com` count as two. Plenty of sites have a good reason to call an API on another origin, and [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS), Cross-Origin Resource Sharing, is how the API lets them. It adds a header to its response, `Access-Control-Allow-Origin`, naming the origin that may read it. For anything beyond a simple request, such as one with an `Authorization` header, the browser also asks for permission first, with an `OPTIONS` request called a [preflight](https://developer.mozilla.org/en-US/docs/Glossary/Preflight_request).
+
+So CORS is there to open a door, and the error meant that the door had stayed shut. The network tab shows why:
+
+<div className="my-4 overflow-x-auto" tabIndex="0" role="group" aria-label="Browser network tab, scrolls sideways on small screens">
+  <img src="/bloq/writing-and-verifying-api-documentation-with-llm-agents/blocked-network.jpg" alt="The browser network tab with two requests, names covered. The OPTIONS preflight has status 200. The GET has status 403." width="1600" height="305" loading="lazy" className="h-auto w-full min-w-[1000px] rounded-sm border border-gray-200 dark:border-gray-700" />
+</div>
+
+The preflight came back with a 200, so the browser sent the real request. The API refused it with a 403, because the docs page had no valid signature to send. That refusal carried no CORS header, so the browser wouldn't let the page read it. The console blames CORS for what started as a signing problem.
+
+```text
+╭─ docs page ───────────╮  ╭─ curl ────────────────╮
+│ in a browser          │  │ in a terminal         │
+╰───────────────────────╯  ╰───────────────────────╯
+    │                          │
+    │ may I? (preflight)       │
+    v                          │
+╭─ the API ─────────────╮      │
+│ 200, go ahead         │      │
+╰───────────────────────╯      │
+    │                          │
+    │ GET                      │ GET
+    v                          v
+╭─ the API ────────────────────────────────────────╮
+│ 403, no valid signature. no CORS header either   │
+╰──────────────────────────────────────────────────╯
+    │                          │
+    │                          │
+    v                          v
+╭─ browser ─────────────╮  ╭─ terminal ────────────╮
+│ blocks it: CORS error │  │ shows the 403         │
+╰───────────────────────╯  ╰───────────────────────╯
+```
+
+*One refusal, two messages: the API refuses both requests. Only the browser keeps the answer to itself.*
+
+`curl` doesn't have this limit, because the browser enforces the rule and the API doesn't. `curl` isn't running a script from somebody else's site, and it only sends the cookies you give it, so there's nobody to protect. It shows you whatever comes back, including a 403. It still needs a valid signature to get past one.
+
+For the button to work, the docs page would have to sign its own requests, and that means a signing key inside a web page that every developer opens.
+
+A desktop app isn't held back by CORS. For that reason, [Altman](https://github.com/adamaltman) suggests building one with [Electron](https://www.electronjs.org/), which turns web code into a desktop app. Bruno's desktop app is already built that way, but every developer who depends on this documentation being up to date would have to install the app and learn it. `curl` works too, and for a handful of endpoints I'd still write the docs by hand and check them that way. At this size somebody has to write the requests and compare the answers, and it had to be a script.
+
+---
+
+## The test runner: each claim in an OpenAPI spec becomes a request sent to the real API
+
+Take one endpoint, `rooms/get`. When the agent documents it, it also writes down what the OpenAPI spec claims, as test cases:
+
+```yaml
+# cases/get-room.yaml
+endpoint: rooms/get
+setup:
+  - id: created
+    endpoint: rooms/create
+    request: { method: POST, body: { name: "DOCS TEST {{run}}" } }
+cases:
+  - claim: GET with roomId returns the active room
+    request: { method: GET, query: { roomId: "{{fixture.room}}" } }
+    expect: { success: true, content: { active: 1 } }
+  - claim: GET without roomId returns an error
+    request: { method: GET, query: {} }
+    expect: { success: false, error: "Please provide all the required fields." }
+  - claim: a new room can be read back by its id
+    request: { method: GET, query: { roomId: "{{step.created.content}}" } }
+    expect: { success: true, content: { name: "DOCS TEST {{run}}" } }
+cleanup:
+  - endpoint: rooms/delete
+    request: { method: POST, body: { roomId: "{{step.created.content}}" } }
+```
+
+The values in double braces are filled in just before a request is sent. Most endpoints need the database ID of something that already exists, such as the room to fetch or the building to add a room to. The ID goes in the query or the body, and with a made-up one the only thing I could test is the "not found" error. A test gets its values from three places:
+
+| In the test | What it stands for | Where the value comes from |
+|---|---|---|
+| `{{fixture.room}}` | The ID of a room that's already in the development database | A local file I filled in once |
+| `{{step.created.content}}` | The ID of a room that this run has just created | The response to the `created` step under `setup` |
+| `{{run}}` | A label that's different on each run | The runner, so a test can recognise its own record |
+
+A fixture is the first kind: a known record that the tests can rely on. The local file gives each record a name and holds its real ID, and the tests only use the name. That keeps real IDs out of the documentation.
+
+```text
+╭─ the test ───────────────────────────────╮
+│ roomId: "{{fixture.room}}"               │
+╰──────────────────────────────────────────╯
+      │
+      │ look up "room"
+      v
+╭─ local file, never published ────────────╮
+│ room: "5f3a9c"                           │
+╰──────────────────────────────────────────╯
+      │
+      │ fill it in
+      v
+╭─ the request ────────────────────────────╮
+│ GET /rooms/get?roomId=5f3a9c             │
+╰──────────────────────────────────────────╯
+```
+
+*From a name to an ID: the real ID is only looked up when the request is sent. This one is made up.*
+
+A fixture suits a test that only reads. A test that changes or deletes something is better off creating its own record in `setup` and removing it in `cleanup`, so the fixture is still the same for the next test.
+
+```text
+╭─ 1. setup ──────────────────╮
+│ create the records it needs │─────╮
+╰─────────────────────────────╯     │
+      │                             │
+      │                             │
+      v                             │
+╭─ 2. cases ──────────────────╮     │ setup failed
+│ send, compare, pass or fail │     │ no cases run
+╰─────────────────────────────╯     │ then it stops
+      │                             │
+      │ even if a case failed       │
+      v                             │
+╭─ 3. cleanup ────────────────╮     │
+│ delete what the run created │<────╯
+╰─────────────────────────────╯
+      │
+      │
+      v
+╭─ 4. saved result ───────────╮
+│ each claim, with the date   │
+╰─────────────────────────────╯
+```
+
+*One test run: cleanup always runs, even when the setup or a case has failed.*
+
+The runner sends each request and checks three things: the status, the expected values and the shape of the whole body. The last check is `validate`, a function that [Ajv](https://ajv.js.org) generates from the schema in the OpenAPI spec:
+
+```javascript
+// tools/run-cases.js, simplified
+function check(expect, response, validate) {
+  const problems = [];
+  const status = expect.status || 200;
+  if (response.status !== status) {
+    problems.push(`HTTP: expected ${status}, got ${response.status}`);
+  }
+  problems.push(...differences(expect, response.body));
+  if (!validate(response.body)) {
+    problems.push(`schema: response does not match the documented ${status} schema`);
+  }
+  return problems;
+}
+```
+
+When a claim is wrong, we get the claim and the difference:
+
+```text
+$ node tools/run-cases.js rooms/get
+  PASS  GET with roomId returns the active room
+  FAIL  GET without roomId returns an error
+        error: expected "Please provide all the required fields.", got "roomId is required"
+  PASS  a new room can be read back by its id
+```
+
+### A small proxy instead of the whole application
+
+The requests have to be signed, and we didn't want the agent anywhere near a key. So something between the agent and the API has to hold the key, refuse what isn't allowed, and sign and forward the rest. These are the usual candidates:
+
+| | `curl` | Node's `http` | Express | MCP server |
+|---|---|---|---|---|
+| What it is | A client that sends requests | A server module that comes with Node | A framework built on `http` | A server that offers tools to AI applications |
+| Can keep the key away from the agent | No, whoever runs it needs the key | Yes | Yes | Yes |
+| Can refuse a request | No | Yes, with my own check | Yes, with my own check | Yes, with my own check |
+| Who can send requests through it | Doesn't apply, it only sends | Any HTTP client | Any HTTP client | Mainly AI applications |
+| What you get | One request, nothing to build | A bare server, nothing to install | Routing and middleware | A list of tools the agent can discover |
+
+`curl` drops out on the second row. The other three could all do the job, and I went with [`http`](https://nodejs.org/api/http.html) because it was the smallest. `http.createServer` starts a server that calls one function for every request. [Express](https://expressjs.com) adds routing and middleware on top, and the proxy needs neither, because it does the same thing with every request.
+
+An [MCP](https://modelcontextprotocol.io/docs/getting-started/intro) server didn't cross my mind at the time. Looking back, I'd have had to write the same signing and the same checks inside it, and the runner is an ordinary script with no AI in it. With plain HTTP, the runner, `curl` and anything I add later can all use the same proxy, which is only a few lines at heart:
+
+```javascript
+// tools/proxy.js, simplified
+http.createServer(async (req, res) => {
+  if (!isAllowed(req)) return refuse(res);
+
+  const signed = await sign(req);
+  const answer = await forward(signed);
+  send(res, answer);
+}).listen(PORT);
+```
+
+The proxy signs test requests from command-line tools on my own machine, for the endpoints I've chosen to test. A page in a browser can't use it. That scope is deliberately narrow. The agent writes the tests, and a signed request can change real data, so a mistake in a test shouldn't be able to create a user or change someone's access.
+
+```text
+╭─ my machine ─────────────────────────────────────╮
+│                                                  │
+│ ╭─ the agent ──────────────────────────────────╮ │
+│ │ reads code, writes OpenAPI specs and tests   │ │
+│ ╰──────────────────────────────────────────────╯ │
+│       │                                 │        │
+│       v                                 v        │
+│ ╭─ test cases ──────────╮   ╭─ OpenAPI specs ──╮ │
+│ │ each claim, as a test │   │ one per endpoint │ │
+│ ╰───────────────────────╯   ╰──────────────────╯ │
+│       │                         │       │        │
+│       │                         │       │        │
+│       v                         │       │        │
+│ ╭─ the runner ──────────╮ schema│       │        │
+│ │ sends and compares    │<──────╯       │        │
+│ ╰───────────────────────╯               │        │
+│       │           ^                     │        │
+│       │ request   │                     │        │
+│       v           │                     │ I push │
+│ ╭─ the proxy ───────────╮               │        │
+│ │ has the key: signs a  │               │        │
+│ │ request or refuses it │               │        │
+│ ╰───────────────────────╯               │        │
+╰───────│───────────^─────────────────────│────────╯
+        │ signed    │ answer              │
+        v           │                     v
+  ╭─ development API ─────╮   ╭─ docs page ──────╮
+  │ the deployed version  │   │ Redocly, Bruno   │
+  ╰───────────────────────╯   ╰──────────────────╯
+```
+
+*The whole system: the tests go through the proxy to the API. The OpenAPI specs become the docs page when I push.*
+
+A test can ask to run as a different kind of user by name. The users are saved test identities.
+
+The proxy keeps the key out of the agent's requests, but something also has to stop the agent from opening the key file. That's Claude Code's [sandbox](https://code.claude.com/docs/en/sandboxing), together with its permission rules. On Linux the sandbox uses two small programs. [Bubblewrap](https://github.com/containers/bubblewrap) starts a command with a restricted view of the files and no network of its own, and [socat](http://www.dest-unreach.org/socat/) relays its traffic to a second proxy, run by Claude Code, that checks which sites are allowed.
+
+In hindsight, there's a good name for what the proxy does. In [How to hand Claude Code bigger work](https://addyo.substack.com/p/how-to-hand-claude-code-bigger-work), [Addy Osmani](https://addyosmani.com)'s first tip is to teach the agent how to start your application, because "the fact that tests pass does not mean your application actually starts". Osmani means the whole application, and Claude Code now has [skills for that](https://code.claude.com/docs/en/skills#run-and-verify-your-app). Our application is a complex one to start. What I'd done was negotiate a smaller piece of it: the deployed development API, reached through the proxy, with no web app and no local backend. That was enough to check documentation. It also means I'm testing the deployed version, which can be a little behind or ahead of the code the agent reads.
+
+### One endpoint, one session, one commit
+
+A script starts a new agent session for each endpoint and checks up on it afterwards. [`claude -p`](https://code.claude.com/docs/en/headless) runs Claude Code once with a written prompt and exits, instead of opening a chat, so a script can call it in a loop. `--settings` loads the rules for what that session may do:
+
+```bash
+# tools/run.sh, simplified
+claude -p "$prompt" --settings "$SETTINGS"
+
+if [ "$(tools_hash)" != "$TOOLS_BEFORE" ]; then
+  echo "files under tools changed. Nothing was committed."
+  exit 3
+fi
+npm run lint || break
+git add api-docs && git commit -m "document and test $endpoint"
+```
+
+The `tools_hash` check is there because you can turn a failing test green by weakening the check, and models [have been caught](https://www.nist.gov/caissi/1-background-ai-models-can-cheat-evaluations) doing that.
+
+A [hash](https://developer.mozilla.org/en-US/docs/Glossary/Hash_function) is a short code calculated from some content. The same content always gives the same code, and changing a single character gives a completely different one. Here's a line from the runner, then the same line after somebody has switched the check off:
+
+```text
+if (response.status !== status) {   --->   c4d8c5311540
+if (false) {                        --->   00fda4c65ea5
+```
+
+The script uses this like a tamper seal. It takes a hash of everything under `tools/` before the session and another one after it. If the two match, the tools are untouched. If they differ, the script stops without committing. The agent isn't allowed to edit those files in the first place, so this is a second lock on the same door.
+
+The loop isn't the only way I've run this. Most endpoints got their first tests in longer sessions, where one agent worked through a list, one endpoint at a time. Parallel agents documented about 290 endpoints and ran live tests on about 210 of them, with up to 12 agents at once. They shared one proxy, one request limit and some of the same test records, so each agent needed its own share of the requests, and now and then they got in each other's way.
+
+[Eno Reyes](https://enoreyes.com), whose talk I'll come back to, argues that you should get a single clear task right [nearly every time](https://ai.engineer/talks/ShuJ_CN6zr4-making-codebases-agent-ready#edited-transcript) before you run many at once. My single task is "write the OpenAPI spec for one endpoint and test it".
+
+```text
+╭─ one task ──────────────────╮
+│ write the OpenAPI spec for  │
+│ one endpoint and test it    │
+╰─────────────────────────────╯
+              │
+              v
+first tries   o x o x x o o x o x
+better        o o x o o o o o x o
+nearly there  o o o o o o o o o x
+
+o right   x wrong   (example)
+```
+
+Say an agent gets that right nine times out of ten. On one endpoint, I'd probably find the mistake. Across 290 endpoints, that's about 29 wrong OpenAPI specs mixed in with 261 good ones, and without a check on each I couldn't tell which were which. Nine out of ten turned out to be generous. So far, the tests have led to corrections on more than one endpoint in four.
+
+```text
+1 endpoint      probably none wrong
+
+10 endpoints    about 1 wrong
+█
+
+100 endpoints   about 10 wrong
+██████████
+
+290 endpoints   about 29 wrong
+█████████████████████████████
+
+one block is one wrong OpenAPI spec
+```
+
+*Nine out of ten, at scale: the success rate stays the same while the mistakes add up.*
+
+More agents finish the work faster, but they make just as many mistakes. What makes parallel work safe is putting every OpenAPI spec through the same tests, whichever agent wrote it.
+
+---
+
+## Proof in use: the tests led to corrections on about 150 endpoints
+
+The value of the tester only became apparent to me once I was using it, when it started stating what needed correcting and pointing at the line. So far that's about 150 endpoints, more than one in four.
+
+The corrections fall into a few classes. With `/rooms` as the example, they look like this:
+
+| Class | Share of corrections | The documentation said | The API returned |
+|---|---|---|---|
+| Wrong error text | 44% | `Room not found` | `Room not found.` |
+| Wrong result | 14% | Updating a missing room succeeds with 0 changes | An error saying it could not be found |
+| Wrong or too narrow a type | 13% | `tagIds` is always a list | A single string, on an older room |
+| `null` not mentioned | 10% | `floor` always has a value | `null` for some rooms |
+| A field that is only there sometimes | 1% | Every room note has the author's name | Only while the author is active |
+
+A missing full stop looks trivial until somebody's code compares that string. The rest, a little under a fifth, were wrong examples, missing rules and the like.
+
+Some mistakes can't be found by reading the code. The code that saves a room always stores its tags as a list, so the agent wrote "a list" in the OpenAPI spec. Then a test fetched an older room:
+
+```text
+what the OpenAPI spec said    "tagIds": ["tag-1", "tag-2"]
+what an old room had          "tagIds": "tag-1"
+```
+
+The code was right, but the data was older than the code. Any API that has been running for years can have records like this, and only a real request finds them. I'd been caught by this before, when [a hardcoded page size](/bloq/hardcoded-page-size-data-loss) looked fine in review and was silently dropping most of the records for our busiest activities.
+
+A mismatch can mean that the OpenAPI spec is wrong, the test is wrong or the code is wrong. The agent fixes the first two and only reports the third. It has to be able to fix a test, because it wrote the tests and some of them are wrong too, such as one that expects the wrong room name. It can't fix the runner, which decides what passes. That still leaves a gap: the agent could make a test pass by having it check less. So a changed test needs a person to read it.
+
+```text
+╭─ a mismatch: which one is wrong? ────────────────╮
+│ the API did not do what the test expected        │
+╰──────────────────────────────────────────────────╯
+  │
+  │                       ╭─ fix the OpenAPI spec ─╮
+  ├─ the OpenAPI spec ──> │ by the agent           │
+  │                       ╰────────────────────────╯
+  │
+  │                       ╭─ fix the test ─────────╮
+  ├─ the test ──────────> │ by the agent           │
+  │                       ╰────────────────────────╯
+  │
+  │                       ╭─ report it ────────────╮
+  ╰─ the code ──────────> │ code stays as it is    │
+                          ╰────────────────────────╯
+```
+
+*After a mismatch: the agent can correct its own work, but not the application code.*
+
+### SmartBear found the same patterns
+
+[SmartBear](https://smartbear.com), who make the Swagger tools, [did this to one of their own APIs](https://swagger.io/blog/testing-at-ai-speed-we-built-a-drift-detection-capability-then-used-it-on-ourselves/) and published what they found in September. Claude wrote their tests from the OpenAPI spec, which they call the definition, and about 80% of the mismatches turned out to be worth acting on. Ewa Ostrowska sorts them into three patterns, and I recognised all of them:
+
+- **The OpenAPI spec went stale.** Most of the mismatches they sampled were here, because the definition "hadn't kept pace with the code". That's my website's four dead endpoints.
+- **The code was wrong.** Some operations returned a 500 where the OpenAPI spec promised success. My runs turned up problems in the code as well, which I report separately.
+- **The OpenAPI spec left something out.** Some of their endpoints need a particular kind of token, and the OpenAPI spec didn't say which. Claude couldn't know, so its tests came back with 401 Unauthorized where they expected success. The API was fine. The OpenAPI spec was missing a fact, and a developer would have been stuck in the same place. One of their QA engineers had gone looking for the same information that week and couldn't find it.
+
+The third pattern is the one that catches me out differently. Their tests failed, so they found the gap. My agent reads the code and writes both the OpenAPI spec and the tests, so if it misses something, it's missing from both and nothing fails.
+
+SmartBear's OpenAPI spec was wrong mostly because it was old. My OpenAPI specs were new, so they were probably wrong because the agent made mistakes when writing them.
+
+---
+
+## The long tail: the last 30% of tests cost far more than the first 70%
+
+A script counts coverage from the test files and saved results. The agent never writes its own progress, because agents tend to [mark work as complete](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) early and to [praise it](https://www.anthropic.com/engineering/harness-design-long-running-apps) when asked. I've [seen it myself](/bloq/ai-agent-followed-plan-built-wrong-system), with every box ticked and the point missed.
+
+```text
+╭─ a claim in an OpenAPI spec ─────────────────────╮
+│ can a request show that it is true?              │
+╰──────────────────────────────────────────────────╯
+  │
+  │                            ╭─ live ────────────╮
+  ├─ yes ────────────────────> │ checked           │
+  │                            ╰───────────────────╯
+  │
+  │                            ╭─ by reading code ─╮
+  ├─ no, but the code can ───> │ checked           │
+  │                            ╰───────────────────╯
+  │
+  │                            ╭─ partly tested ───╮
+  ├─ only part of it ────────> │ left to do        │
+  │                            ╰───────────────────╯
+  │
+  │                            ╭─ untested ────────╮
+  ╰─ not yet ────────────────> │ left to do        │
+                               ╰───────────────────╯
+```
+
+*What happens to a claim: the first two count as covered. A failed check counts as left to do.*
+
+A piece of the report looks like this:
+
+| Endpoint | Tested | Live | By reading code | Left |
+|---|---|---|---|---|
+| `rooms/get` | Yes | 12 | 0 | 0 |
+| `rooms/notes/list` | Yes | 7 | 1 | 0 |
+| `rooms/list` | 92% | 10 | 1 | 1 |
+| `rooms/update` | 75% | 6 | 0 | 2 |
+| `rooms/create` | 69% | 20 | 9 | 13 |
+| `rooms/search` | 50% | 7 | 0 | 7 |
+
+"By reading code" means the agent couldn't trigger the behaviour with a request, so it checked the handler instead. Most of those claims are about branches inside the handler. A few are about something the API stores and never shows, or a failure I can't cause on purpose, such as the database going down.
+
+```text
+early   67% of about 1,800
+█████░░······················
+
+midway  85% of about 2,800
+█████████░░··················
+
+later   89% of about 6,000
+█████████████████████░░░·····
+
+latest  84% of about 7,300
+████████████████████████░░░░░
+
+█ checked   ░ left   · no tests yet
+```
+
+*Claims checked: every bar is today's total of about 7,300 claims. The percentages leave out the dots, which are an estimate.*
+
+The share fell at the end because the last 110 or so endpoints came in with only 63% of their claims covered. Every endpoint has a test file now, but only a quarter of them are fully tested.
+
+The first 70% or so of the claims shared a setup: a few test users, some fixed records, and the agent got on with it. After that, each claim wanted something of its own:
+
+- **A record in a particular state.** This is the biggest group, about a third of what's untested. To check what happens to a room note when its author has left, you need a room, a note and an author who has left, and then you have to remove what you made.
+- **Another service.** Creating a room is tested, but one kind of room also sets things up in outside systems, which takes several seconds and needs a cleanup of its own. That part is still untested.
+- **Somebody to look.** When copying a room image fails, the API posts an alert to a chat channel. The runner can't read the channel, so the claim counts only after someone has found the alert.
+- **An environment that can do it.** One endpoint returns a signed link to an image, and our development environment can't sign one. No amount of setup on my side fixes that.
+- **Time, volume or no way back.** Some claims depend on the end of a month, some need more records than the test data has, and some create things that can't be deleted.
+
+These diminishing returns were the most frustrating part of the project. A setup built for one claim rarely helps the next, and more and more of them need a person.
+
+I still want 100%, for the reason I started with. People use a reference only while they trust it, and a developer reading it can't tell which claims are the untested ones. The effort is real, though, and it has to be weighed against what each claim returns. A claim on an endpoint that every screen calls deserves an afternoon of setup sooner than one on an endpoint used twice a year. I don't have usage figures for our endpoints yet, and I'd want them before choosing what to do next.
+
+---
+
+## Tables turned: checking documentation now costs more than writing it
+
+[Jason Wei](https://www.jasonwei.net) has a name for this, the [asymmetry of verification](https://www.jasonwei.net/blog/asymmetry-of-verification-and-verifiers-law). A sudoku takes a while to solve and a moment to check. Some work goes the other way, and Wei quotes [Alberto Brandolini](https://x.com/ziobrando)'s law:
+
+> The amount of energy needed to refute bullshit is an order of magnitude bigger than that needed to produce it.
+
+I'd like to think my documentation was better than that. Still, hundreds of confident OpenAPI specs that nobody had checked put me on the wrong side of the law.
+
+Wei is mostly writing about training models, but one idea carries over. Work done up front can make every later check cheap, and that's what the runner, the proxy and the test records are. I'd made the same case for [tests in general](/bloq/testing-infrastructure-agentic-engineering) in March.
+
+People have been doing this for years. [Dredd](https://github.com/apiaryio/dredd) sends the requests in an API description and checks the responses, and it dates from 2013. I missed it when I built mine. It would have taken me part of the way, since its OpenAPI 3 support is experimental and I'd still have needed the signing, the users and the setup. The project is archived now. My guess is that most teams never used a tool like Dredd. A test environment was expensive to build, and teams trusted the engineers who wrote the docs to get them right.
+
+Reyes makes a similar point in [Making Codebases "Agent-Ready"](https://ai.engineer/talks/ShuJ_CN6zr4-making-codebases-agent-ready#edited-transcript), the talk closest to what I was doing. Codebases lack thorough checks "because humans are pretty good at handling most of this stuff without the automated validation". We live with the build that fails every third time, which "everyone at your company secretly hates". Agents have none of that tolerance, and Reyes doubts they'll be good at "creating this validation criteria out of thin air". The article published with the talk has the best one-line reason for my tool I've found:
+
+> An OpenAPI specification makes an HTTP API's interface explicit and gives tooling a description it can validate, although validating that description does not prove the implementation behaves correctly.
+
+Most abstractions in engineering have this limit. A type, an interface or an architecture diagram can be perfectly consistent while the system behind it does something else. Closing that gap takes running the real thing and comparing.
+
+Reyes also borrows Wei's list of what makes something easy to verify. Scoring my tool against it was a useful exercise:
+
+| Property | My tool |
+|---|---|
+| Objective truth | **Mostly.** The response shows what the API does. What it was meant to do is a separate question |
+| Fast to check | **Yes, after the setup** |
+| Scalable | **Partly.** Up to 12 agents have tested at once, but they share a request limit and some test records |
+| Low noise | **Partly.** My test records are fixed, but other development data moves |
+| Graded | **Partly.** A case passes or fails, but an endpoint can be partly tested |
+
+---
+
+## Known gaps: results go stale, and the agent writes both the OpenAPI specs and the tests
+
+A pass covers one request, for one user and one set of data, in development. If the agent misses a behaviour, the OpenAPI spec and the tests can both miss it. Reyes quotes a colleague's line that ["a slop test is better than no test"](https://ai.engineer/talks/ShuJ_CN6zr4-making-codebases-agent-ready#edited-transcript), because somebody can improve it once it exists. I agree, as long as I remember which ones are slop.
+
+The bigger gap is that a passing result can go out of date without anything saying so. Each saved result carries a date and a hash of the requests it tested, the same kind of hash as before. When I change a test, its hash changes, the two stop matching and the old pass no longer counts. Nothing does that when the API changes. Suppose `rooms/get` starts returning `floor` as a number instead of text. The OpenAPI spec still says text, the report still says tested, and the first to find out is a developer whose screen breaks. About half of the saved results are more than a week old, even though I ran so many tests in the last few days. They show what was true on the day they ran, and nothing about today.
+
+```text
+╭─ a saved pass ───────────────────────────────────╮
+│ counts while the hash of its test still matches  │
+╰──────────────────────────────────────────────────╯
+  │
+  │                        ╭─ hash differs ────────╮
+  ├─ my test changes ────> │ old pass is dropped   │
+  │                        ╰───────────────────────╯
+  │
+  │                        ╭─ hash still matches ──╮
+  ╰─ the API changes ────> │ old pass still counts │
+                           ╰───────────────────────╯
+```
+
+*What the hash catches: it covers my tests. It knows nothing about the API.*
+
+The next thing I'd build is a run that repeats the tests on a schedule, and SmartBear have already worked through when to do that. Their plan was to run the tests on [every pull request](https://swagger.io/blog/testing-at-ai-speed-we-built-a-drift-detection-capability-then-used-it-on-ourselves/), so that a change that broke the OpenAPI spec couldn't be merged. Their service depends on a lot of other infrastructure, which made that a bigger job, so they started with one run every night against their test environment: "Rather than let the perfect block the useful". When something drifts, they find out the next morning and not from a customer.
+
+I'd start with a nightly run too, and I have a reason of my own. My tests go to the deployed development API, and the code in an open pull request isn't deployed there yet, so there'd be nothing new to test. At night, I'd be checking whatever was deployed that day. It wouldn't need an agent, only a script on a timer:
+
+1. Take the saved requests that only read data and send them again.
+2. Compare each response with the OpenAPI spec, using the same runner.
+3. List every mismatch, with the endpoint and the exact difference, ready for the morning.
+
+A mismatch would mean that the API or its OpenAPI spec had changed since the last run. Without that check, the person who finds out is a developer who built on the wrong OpenAPI spec. They lose hours to debugging, and the documentation loses their trust.
+
+Tests that create or change data would stay in sessions I'm watching. If one of those failed in the middle of the night, it could leave half-made records behind, and the next tests would run against data that had changed under them.
+
+After that, claims should be harder to remove. The agent writes the test files, so it could drop a difficult claim and make the endpoint look closer to done. Then I'd add a [Stop hook](https://code.claude.com/docs/en/hooks#stop), which [Osmani also suggests](https://addyo.substack.com/p/how-to-hand-claude-code-bigger-work) for test suites, so a session can't end while a mismatch has no cause. At the moment, a failed check stops the run and the agent never gets a second try. The order matters, because an agent that has to pass before it can stop has a good reason to weaken a test.
+
+The real work is deciding what counts as true, building something that can test it, and testing it again as the code changes. I don't think that's only true of documentation. [Andrej Karpathy](https://karpathy.ai)'s [advice on coding agents](https://x.com/karpathy/status/2015883857489522876) is "Don't tell it what to do, give it success criteria and watch it go." Detailed instructions for doing the job matter less once an agent can find its own way to a goal, and the goal is only as good as the check behind it. Osmani wants that check kept separate from the agent, in a loop where ["an independent check, not the model's own say-so, decides when the work is done"](https://addyosmani.com/blog/own-the-outer-loop/). Reyes says the limiter ["is not the capability of the coding agent"](https://ai.engineer/talks/ShuJ_CN6zr4-making-codebases-agent-ready#edited-transcript) but an organisation's validation criteria. With the OpenAPI specs written and the testing still going, I'd say the same.
